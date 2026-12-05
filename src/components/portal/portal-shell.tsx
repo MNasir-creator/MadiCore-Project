@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { portals, type PortalRole } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { PortalMobileMenu, PortalNav, PortalNavActive } from "./portal-nav";
+import { AdminMobileMenu, AdminNav } from "./admin-nav";
 
 const accent: Record<PortalRole, string> = {
   patient: "bg-teal-50 text-teal-700",
@@ -29,9 +30,15 @@ export function PortalShell({
         <p className={cn("mx-2 mt-4 mb-5 w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold", accent[role])}>
           {config.title}
         </p>
-        <Suspense fallback={<PortalNav role={role} pathname={null} />}>
-          <PortalNavActive role={role} />
-        </Suspense>
+        {role === "admin" ? (
+          <Suspense fallback={<PortalNav role={role} pathname={null} allowed={["dashboard"]} />}>
+            <AdminNav />
+          </Suspense>
+        ) : (
+          <Suspense fallback={<PortalNav role={role} pathname={null} />}>
+            <PortalNavActive role={role} />
+          </Suspense>
+        )}
         <div className="mt-auto pt-6">{account}</div>
       </aside>
 
@@ -44,7 +51,11 @@ export function PortalShell({
             </Button>
           }
         >
-          <PortalMobileMenu role={role} account={account} />
+          {role === "admin" ? (
+            <AdminMobileMenu account={account} />
+          ) : (
+            <PortalMobileMenu role={role} account={account} />
+          )}
         </Suspense>
       </header>
 

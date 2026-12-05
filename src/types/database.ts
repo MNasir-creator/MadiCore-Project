@@ -1854,6 +1854,23 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_grant_staff_role: {
+        Args: {
+          p_email: string;
+          p_role: Database["public"]["Enums"]["app_role"];
+        };
+        Returns: undefined;
+      };
+      admin_list_staff: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"];
+          email: string;
+          full_name: string;
+          roles: Database["public"]["Enums"]["app_role"][];
+          user_id: string;
+        }[];
+      };
       admin_outbox_stats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1862,6 +1879,14 @@ export type Database = {
           oldest: string;
           total: number;
         }[];
+      };
+      admin_overview: { Args: { p_days?: number }; Returns: Json };
+      admin_remove_staff_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"];
+          p_user_id: string;
+        };
+        Returns: undefined;
       };
       admin_revoke_role: {
         Args: {
@@ -1957,6 +1982,27 @@ export type Database = {
         Args: { p_error?: string; p_id: string; p_ok: boolean };
         Returns: undefined;
       };
+      pharmacy_dispense: {
+        Args: { p_medicine_id: string; p_quantity: number; p_reference: string };
+        Returns: number;
+      };
+      pharmacy_receive_stock: {
+        Args: {
+          p_batch_number: string;
+          p_expiry: string;
+          p_medicine_id: string;
+          p_purchase_price: number;
+          p_quantity: number;
+          p_reference?: string;
+          p_selling_price: number;
+          p_supplier_id: string;
+        };
+        Returns: string;
+      };
+      pharmacy_write_off_expired: {
+        Args: { p_batch_id: string };
+        Returns: number;
+      };
       record_access_event: {
         Args: { p_action: string; p_entity_id: string; p_entity_type: string };
         Returns: undefined;
@@ -2004,7 +2050,53 @@ export type Database = {
           verified_review_count: number;
         }[];
       };
+      staff_list_patients: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string };
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"];
+          city: string;
+          email: string;
+          full_name: string;
+          outstanding: number;
+          patient_id: string;
+          phone: string;
+          registered_at: string;
+          total_appointments: number;
+          total_count: number;
+          upcoming: number;
+          user_id: string;
+        }[];
+      };
+      staff_patient_names: {
+        Args: { p_ids: string[] };
+        Returns: {
+          full_name: string;
+          patient_id: string;
+          phone: string;
+        }[];
+      };
+      staff_record_payment: {
+        Args: {
+          p_amount: number;
+          p_invoice_id: string;
+          p_method: string;
+          p_reference?: string;
+        };
+        Returns: string;
+      };
+      staff_reverse_payment: {
+        Args: { p_payment_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      staff_void_invoice: {
+        Args: { p_invoice_id: string; p_reason: string };
+        Returns: undefined;
+      };
       start_conversation: { Args: { p_with: string }; Returns: string };
+      void_prescription: {
+        Args: { p_prescription_id: string; p_reason: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       account_status: "active" | "suspended" | "deactivated";

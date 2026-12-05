@@ -129,10 +129,9 @@ export function ProfileForm({ defaults, email }: { defaults: PatientProfileInput
           <input type="checkbox" className="mt-1 size-4 accent-teal-600" {...register("emailEnabled")} />
           <span>Email me booking confirmations and reminders</span>
         </label>
-        <label className="flex items-start gap-3 text-[0.95rem] sm:col-span-2">
-          <input type="checkbox" className="mt-1 size-4 accent-teal-600" {...register("smsEnabled")} />
-          <span>Text me reminders (needs a mobile number)</span>
-        </label>
+        <p className="text-sm text-ink-600 sm:col-span-2">
+          Text messages: not available yet. You&apos;ll get every update in your portal and by email.
+        </p>
       </Section>
 
       <div className="grid gap-3">

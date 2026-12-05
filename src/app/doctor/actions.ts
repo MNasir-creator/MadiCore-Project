@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthContext } from "@/lib/auth/session";
 import { friendlyDbError } from "@/lib/actions/db-errors";
@@ -388,4 +389,22 @@ export async function updateDoctorProfile(input: unknown): Promise<ActionResult>
   revalidatePath("/doctor/profile");
   revalidateTag("directory", "max");
   return { ok: true, message: "Profile saved. Public changes appear in the directory straight away." };
+}
+
+export async function voidPrescription(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({ id: z.uuid(), reason: z.string().trim().min(3, "Give a short reason.").max(300) })
+    .safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  if (!(await requireDoctor())) return NOT_DOCTOR;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("void_prescription", {
+    p_prescription_id: parsed.data.id,
+    p_reason: parsed.data.reason,
+  });
+  if (error) return { ok: false, error: friendlyDbError(error, "We couldn't withdraw this prescription.") };
+  deliverSoon();
+  revalidatePath("/doctor", "layout");
+  revalidatePath("/patient/prescriptions");
+  return { ok: true, message: "Prescription withdrawn. The patient has been told." };
 }

@@ -82,6 +82,13 @@ signing in takes you to the administrator portal. Further staff roles are assign
 through `admin_assign_role` (admin, receptionist, pharmacist). The doctor role is only ever granted
 by approving a doctor application.
 
+## Giving staff access (Phase 8)
+
+Reception and pharmacy staff register as normal (patient sign-up) and confirm their email. Then an
+administrator opens **Admin → Settings → Team**, enters their email and chooses *Reception*,
+*Pharmacist* or *Administrator*. Roles can be removed there too. Doctors never get access this way;
+they apply as doctors and are approved under **Admin → Doctors**.
+
 ## Sending appointment and message emails (Phase 7)
 
 Login and sign-up emails are sent by Supabase. Everything else (appointment confirmations,

@@ -5,6 +5,8 @@ declare
   p uuid := 'e2e00000-0000-4000-8000-000000000001';
   d uuid := 'e2e00000-0000-4000-8000-000000000002';
   a uuid := 'e2e00000-0000-4000-8000-000000000003';
+  r uuid := 'e2e00000-0000-4000-8000-000000000004';
+  f uuid := 'e2e00000-0000-4000-8000-000000000005';
 begin
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -20,11 +22,19 @@ begin
      now(), now(), '', '', '', '', '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', a, 'authenticated', 'authenticated', 'e2e.admin@medicore.test',
      extensions.crypt('E2E-test-password-3', extensions.gen_salt('bf')), now(),
-     '{"provider":"email","providers":["email"]}', '{"full_name":"Asma Admin"}', now(), now(), '', '', '', '', '', '', '', '');
+     '{"provider":"email","providers":["email"]}', '{"full_name":"Asma Admin"}', now(), now(), '', '', '', '', '', '', '', ''),
+    ('00000000-0000-0000-0000-000000000000', r, 'authenticated', 'authenticated', 'e2e.reception@medicore.test',
+     extensions.crypt('E2E-test-password-4', extensions.gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}', '{"full_name":"Rida Reception"}', now(), now(), '', '', '', '', '', '', '', ''),
+    ('00000000-0000-0000-0000-000000000000', f, 'authenticated', 'authenticated', 'e2e.pharmacy@medicore.test',
+     extensions.crypt('E2E-test-password-5', extensions.gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}', '{"full_name":"Faisal Pharmacy"}', now(), now(), '', '', '', '', '', '', '', '');
   insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at) values
     (gen_random_uuid(), p, p::text, 'email', jsonb_build_object('sub', p::text, 'email', 'e2e.patient@medicore.test', 'email_verified', true), now(), now(), now()),
     (gen_random_uuid(), d, d::text, 'email', jsonb_build_object('sub', d::text, 'email', 'e2e.doctor@medicore.test', 'email_verified', true), now(), now(), now()),
-    (gen_random_uuid(), a, a::text, 'email', jsonb_build_object('sub', a::text, 'email', 'e2e.admin@medicore.test', 'email_verified', true), now(), now(), now());
+    (gen_random_uuid(), a, a::text, 'email', jsonb_build_object('sub', a::text, 'email', 'e2e.admin@medicore.test', 'email_verified', true), now(), now(), now()),
+    (gen_random_uuid(), r, r::text, 'email', jsonb_build_object('sub', r::text, 'email', 'e2e.reception@medicore.test', 'email_verified', true), now(), now(), now()),
+    (gen_random_uuid(), f, f::text, 'email', jsonb_build_object('sub', f::text, 'email', 'e2e.pharmacy@medicore.test', 'email_verified', true), now(), now(), now());
   insert into public.user_roles (user_id, role) values (a, 'admin');
 end;
 $$;
@@ -56,6 +66,16 @@ $$;
 -- set local storage.allow_delete_query = 'true';
 -- delete from storage.objects where bucket_id = 'doctor-credentials' and name like 'e2e00000-0000-4000-8000-000000000002/%';
 -- commit;
+-- Inventory test data (the ledger is append-only, so lift the guard for one transaction):
+-- begin;
+-- alter table public.inventory_transactions disable trigger inventory_transactions_append_only;
+-- delete from public.inventory_transactions where batch_id in (select b.id from public.inventory_batches b join public.medicines m on m.id = b.medicine_id where m.name like 'E2E %');
+-- alter table public.inventory_transactions enable trigger inventory_transactions_append_only;
+-- commit;
+-- delete from public.inventory_batches where medicine_id in (select id from public.medicines where name like 'E2E %');
+-- delete from public.medicines where name like 'E2E %';
+-- delete from public.suppliers where name like 'E2E %';
+-- delete from public.payments where invoice_id in (select i.id from public.invoices i join public.patient_profiles pp on pp.id = i.patient_id join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
 -- delete from public.contact_messages where email like '%@medicore.test';
 -- delete from public.doctor_profiles where user_id in (select id from auth.users where email like '%@medicore.test');
 -- delete from auth.users where email like '%@medicore.test';
