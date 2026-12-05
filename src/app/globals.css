@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   MediCore design tokens — see docs/DESIGN_SYSTEM.md
+   ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #ffffff;
+  --color-apricot-50: #fff8f1;
+  --color-apricot-100: #fff4ea;
+  --color-apricot-200: #fbe2cc;
+  --color-apricot-300: #f4c9a6;
+  --color-apricot-700: #8a5a2b;
+
+  --color-teal-50: #e8f4f2;
+  --color-teal-100: #cfe9e5;
+  --color-teal-500: #13857e;
+  --color-teal-600: #0b6e69;
+  --color-teal-700: #08524e;
+
+  --color-pulse-50: #e7f7ef;
+  --color-pulse-500: #1fa971;
+  --color-pulse-700: #157a55;
+
+  --color-ink-900: #17302f;
+  --color-ink-700: #33504e;
+  --color-ink-600: #4e6463;
+  --color-ink-400: #8a9b99;
+
+  --color-line: #eadfd4;
+  --color-line-cool: #dfe7e6;
+
+  --color-coral-50: #fcecea;
+  --color-coral-600: #b4402f;
+
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* 1.25 modular scale on a 17px base */
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.328rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.66rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2.075rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 2.594rem;
+  --text-3xl--line-height: 1.1;
+  --text-4xl: 3.242rem;
+  --text-4xl--line-height: 1.05;
+  --text-5xl: 4.053rem;
+  --text-5xl--line-height: 1;
+
+  --radius-control: 0.75rem;
+  --radius-panel: 1.5rem;
+
+  --shadow-panel: 0 1px 2px rgb(23 48 47 / 0.04), 0 8px 24px -12px rgb(23 48 47 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(23 48 47 / 0.05), 0 18px 40px -18px rgb(11 110 105 / 0.28);
+
+  --animate-trace: trace 1.6s ease-in-out infinite;
+  @keyframes trace {
+    0% {
+      stroke-dashoffset: 120;
+    }
+    60%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper font-sans text-base text-ink-900 antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-[-0.02em] text-ink-900;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    @apply bg-teal-100 text-ink-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ECG paper: 1mm minor + 5mm major squares, scaled for screen. */
+@utility ecg-paper {
+  background-color: var(--color-apricot-100);
+  background-image:
+    linear-gradient(to right, rgb(244 201 166 / 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(244 201 166 / 0.55) 1px, transparent 1px),
+    linear-gradient(to right, rgb(251 226 204 / 0.9) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(251 226 204 / 0.9) 1px, transparent 1px);
+  background-size:
+    40px 40px,
+    40px 40px,
+    8px 8px,
+    8px 8px;
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
