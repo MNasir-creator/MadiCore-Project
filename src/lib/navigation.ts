@@ -29,7 +29,11 @@ export interface PortalNavItem {
   description: string;
   /** build phase that brings this screen to life */
   phase: number;
+  /** admin portal only: staff roles that may open this screen (all staff when omitted) */
+  roles?: readonly StaffRole[];
 }
+
+export type StaffRole = "admin" | "receptionist" | "pharmacist";
 
 export interface PortalConfig {
   role: PortalRole;
@@ -183,6 +187,7 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: ShieldCheck,
         description: "Review applications, verify credentials, publish profiles, manage specialties.",
         phase: 5,
+        roles: ["admin"],
       },
       {
         slug: "patients",
@@ -190,6 +195,7 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: Users,
         description: "Registered patients, account status and appointment history.",
         phase: 8,
+        roles: ["admin", "receptionist"],
       },
       {
         slug: "appointments",
@@ -197,6 +203,7 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: ClipboardList,
         description: "Operational schedule across all doctors and clinics.",
         phase: 8,
+        roles: ["admin", "receptionist"],
       },
       {
         slug: "inventory",
@@ -204,6 +211,7 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: Boxes,
         description: "Medicines, batches, suppliers, stock ledger, low-stock and expiry alerts.",
         phase: 8,
+        roles: ["admin", "pharmacist"],
       },
       {
         slug: "billing",
@@ -211,6 +219,7 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: Receipt,
         description: "Invoices, manual payments, outstanding balances and CSV export.",
         phase: 8,
+        roles: ["admin", "receptionist"],
       },
       {
         slug: "analytics",
@@ -218,6 +227,7 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: BarChart3,
         description: "Trends for appointments, revenue, registrations, specialties and stock.",
         phase: 8,
+        roles: ["admin"],
       },
       {
         slug: "reports",
@@ -225,6 +235,7 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: Activity,
         description: "Downloadable operational and financial reports.",
         phase: 8,
+        roles: ["admin"],
       },
       {
         slug: "settings",
@@ -232,10 +243,16 @@ export const portals: Record<PortalRole, PortalConfig> = {
         icon: Settings,
         description: "Matching weights, clinic policies, audit log and notification providers.",
         phase: 8,
+        roles: ["admin"],
       },
     ],
   },
 };
+
+/** Admin-portal slugs a user with these roles may open. */
+export function allowedAdminSlugs(userRoles: readonly string[]) {
+  return portals.admin.nav.filter((n) => !n.roles || n.roles.some((r) => userRoles.includes(r))).map((n) => n.slug);
+}
 
 export function findNavItem(role: PortalRole, slug: string) {
   return portals[role].nav.find((n) => n.slug === slug);

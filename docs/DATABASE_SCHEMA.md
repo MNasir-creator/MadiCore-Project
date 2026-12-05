@@ -20,6 +20,7 @@ Status: **implemented (Phase 2)** and applied to the cloud project. The migratio
 | `…152332_doctor_portal` | `doctor_set_appointment_status`, `finalize_prescription`; patients can see their own doctors' directory entries |
 | `…161945_matching_settings` | `admin_set_matching_weights`: validated, audit-logged weight changes |
 | `…163336_messaging_delivery` | `start_conversation`, chat message guard and notification triggers, Realtime publication, delivery worker API (`outbox_claim`, `outbox_complete`, service role only), `admin_outbox_stats` |
+| `…171019_admin_operations` | staff roles helper, `staff_list_patients`, `staff_patient_names`, `staff_record_payment`, `staff_reverse_payment`, `staff_void_invoice`, `pharmacy_receive_stock`, `pharmacy_dispense` (earliest expiry first), `pharmacy_write_off_expired`, `admin_overview`, team role functions, `void_prescription` |
 
 Conventions: UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at timestamptz`
 (UTC; displayed in `Asia/Karachi`), foreign keys with explicit `on delete`, `check`
@@ -79,7 +80,7 @@ Columns follow Part 14 of the brief. Notable design decisions:
 - **Stock** is derived from `inventory_transactions` (ledger). A trigger rejects a transaction
   that would take a batch below zero. No direct quantity column exists to drift.
 - **Invoice totals** are computed by trigger from `invoice_items`; `payment_status` is
-  recomputed from confirmed `payments` inside the `record_payment` RPC.
+  recomputed from confirmed `payments` by trigger; desk payments go through `staff_record_payment`.
 - **Public directory**: `doctor_directory_profiles` is the only doctor data readable by
   `anon`, filtered to `publication_status = 'published'`. No license numbers, user IDs or
   credential paths.

@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-05 — end of Phase 7._
+_Last updated: 2026-12-06 — end of Phase 8._
 
 ## Phase 1 — Foundation ✅
 
@@ -269,7 +269,7 @@ The project owner chose to keep matching rule-based. No AI service is used and n
 | Attachments | ✅ | PDF/JPG/PNG up to 5 MB in the private `chat-attachments` bucket; opened by 60-second signed links; path checked in the database |
 | Unread counts, read receipts, "New message" alerts | ✅ | One unread alert per conversation; alerts never include the message text |
 | Email delivery | ✅ / 🟡 | SMTP (e.g. Gmail) sends straight after each action plus a daily catch-up (Vercel Cron). **Needs the SMTP variables in Vercel** — until then emails stay queued |
-| SMS delivery | 🟡 | Twilio adapter built; paid account needed, so texts stay queued |
+| SMS delivery | 🟡 | Twilio adapter built but switched off: Twilio's free trial can't send to patients, and paid texts cost about Rs 90–130 each. Patients see "Text messages: not available yet" |
 | Retry and safety | ✅ | Atomic claiming (no double sends), 5 attempts with back-off, errors stored without addresses |
 | Admin → Settings → Notification delivery | ✅ | Connected/not configured, queued/sent/failed counts, "Send queued messages now" |
 
@@ -289,7 +289,47 @@ The project owner chose to keep matching rule-based. No AI service is used and n
 Add the SMTP and `CRON_SECRET` variables in Vercel (docs/SUPABASE_SETUP.md, "Sending appointment
 and message emails"). Email sending then works without code changes.
 
-## Next: Phase 8 — Administration
+## Phase 8 — Administration ✅
 
-Admin dashboard with real numbers, patients and appointments management, billing and payments,
-inventory with batches and expiry alerts, analytics charts and CSV reports.
+### Implemented
+
+| Item | Status | Notes |
+|---|---|---|
+| Role-based admin portal | ✅ | Admin sees everything; reception sees patients, appointments, billing; pharmacist sees stock. Menu and every page check the role on the server; the database checks again |
+| Dashboard | ✅ | Live counts, money, stock, alerts (applications, unconfirmed bookings, low stock, expiry) and charts; demo bookings counted separately |
+| Patients | ✅ | Search by name, email or phone; bookings and balance; admin can suspend or reactivate. No clinical data for staff |
+| Appointments | ✅ | Clinic-wide schedule (today, tomorrow, 7 days, all upcoming, last 7 days) with status filters; check in, complete, did not attend, cancel with reason |
+| Billing | ✅ | Outstanding/paid/void filters and search; record payments (cash, card, bank transfer, JazzCash/Easypaisa) with overpayment protection; admin reverses payments and voids unpaid invoices; all audited |
+| Inventory | ✅ | Medicines, suppliers, deliveries by batch and expiry, dispensing earliest-expiry-first, adjustments with reasons, expired write-off, low-stock and expiry views, movement history (append-only ledger) |
+| Analytics | ✅ | 30 days / 90 days / 12 months: appointments, payments, registrations, specialties, visit types, most dispensed; every chart has a table view |
+| Reports | ✅ | CSV exports (appointments, invoices, payments, stock) with formula-injection protection; each export audited |
+| Settings | ✅ | Team (give or remove reception, pharmacy and admin roles by email; last admin protected), audit log viewer, matching weights, notification delivery |
+| Doctors can withdraw a finalised prescription | ✅ | With a reason; patient notified; the PDF shows VOID |
+| SMS option hidden from patients | ✅ | Until a provider is set up |
+
+### Bugs found and fixed by testing
+
+- Admin pages render alongside the layout's access check, so a non-staff user who opened
+  `/admin/dashboard` triggered a (refused) database call before being redirected. Every admin page
+  now checks access itself first.
+
+### Tests performed
+
+- `tests/security/admin-operations.test.sql`: **37 checks pass** (team roles, patients and
+  pharmacists locked out of billing, reception locked out of stock and reversals, overpayment,
+  reversal and void rules, audit entries, FEFO dispensing, no negative stock, expiry rules,
+  write-off, role removal takes effect immediately).
+- `tests/e2e/admin-operations.cjs`: **26/26 pass** with admin, reception, pharmacy and patient
+  browsers (menus per role, refused pages, payments, reversal, analytics, CSV export, audit log,
+  stock and FEFO dispensing). No server errors. Test data removed afterwards.
+- 118 unit tests pass (CSV escaping, role menus); lint, typecheck and production build clean.
+
+### Known limitations
+
+- Clinic locations and contact details are still the demo ones (no screen to edit them yet).
+- Invoices only come from bookings; there is no manual invoice for walk-in services yet.
+
+## Next: Phase 9 — Security hardening
+
+Content Security Policy, two-step sign-in (MFA) for staff and doctors, rate limiting on sign-in and
+forms, session and password policies, dependency and advisor review.

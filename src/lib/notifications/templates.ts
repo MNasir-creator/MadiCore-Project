@@ -110,6 +110,13 @@ function spec(key: string, ctx: TemplateContext): Spec {
         path: "/patient/prescriptions",
         cta: "View prescription",
       };
+    case "prescription_void":
+      return {
+        subject: "Prescription withdrawn",
+        line: `${ctx.doctorName ?? "Your doctor"} has withdrawn a prescription. Please don't use it; sign in for details.`,
+        path: "/patient/prescriptions",
+        cta: "View prescriptions",
+      };
     case "chat_message":
       return {
         subject: "You have a new message",

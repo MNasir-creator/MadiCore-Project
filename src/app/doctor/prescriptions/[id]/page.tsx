@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Download } from "lucide-react";
 import { PrescriptionHeaderForm, PrescriptionItemForm } from "@/components/doctor/prescription-forms";
-import { ActionButton } from "@/components/portal/action-controls";
+import { ActionButton, ReasonAction } from "@/components/portal/action-controls";
 import { PortalHeading } from "@/components/portal/portal-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { requireDoctorId } from "@/lib/auth/doctor";
 import { formatClinicDateTime } from "@/lib/format";
 import { getPrescriptionForEdit } from "@/services/doctors/portal";
-import { deleteDraftPrescription, finalizePrescription, removePrescriptionItem } from "../../actions";
+import { deleteDraftPrescription, finalizePrescription, removePrescriptionItem, voidPrescription } from "../../actions";
 
 export const metadata: Metadata = { title: "Prescription" };
 
@@ -153,6 +153,20 @@ export default async function PrescriptionEditorPage({ params }: PageProps<"/doc
                     <Download aria-hidden="true" /> Download PDF
                   </a>
                 </Button>
+                {rx.status === "finalized" ? (
+                  <div className="mt-4 border-t border-apricot-200 pt-4">
+                    <ReasonAction
+                      action={voidPrescription}
+                      payload={{ id: rx.id }}
+                      trigger="Withdraw this prescription"
+                      label="Why is it being withdrawn? (kept in the audit log)"
+                      submitLabel="Withdraw prescription"
+                    />
+                    <p className="mt-2 text-xs text-ink-600">
+                      To correct it, withdraw it and write a new one from the consultation.
+                    </p>
+                  </div>
+                ) : null}
               </>
             )}
           </Panel>

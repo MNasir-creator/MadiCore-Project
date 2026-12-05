@@ -96,7 +96,7 @@ export async function updatePatientProfile(input: unknown): Promise<ActionResult
       .eq("user_id", ctx.userId),
     supabase
       .from("notification_preferences")
-      .update({ email_enabled: v.emailEnabled, sms_enabled: v.smsEnabled && v.phone !== null })
+      .update({ email_enabled: v.emailEnabled, sms_enabled: false /* SMS is not offered until a provider is set up */ })
       .eq("user_id", ctx.userId),
   ]);
   if (profile.error || patient.error || prefs.error)

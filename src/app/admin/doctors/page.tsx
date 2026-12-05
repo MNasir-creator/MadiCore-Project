@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { FileText, ShieldCheck, Stethoscope } from "lucide-react";
 import { ActionButton, ReasonAction } from "@/components/portal/action-controls";
 import { PortalHeading } from "@/components/portal/portal-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Panel, PanelHeader } from "@/components/ui/panel";
-import { getAuthContext } from "@/lib/auth/session";
+import { requireAdminSection } from "@/lib/auth/staff";
 import { formatClinicDate, formatPKR } from "@/lib/format";
 import { getApplications, getDemoDoctorCount, getRealDoctors, type AdminApplication } from "@/services/admin/doctors";
 import { approveApplication, rejectApplication, setPublication } from "./actions";
@@ -22,9 +21,8 @@ const APP_STATUS = {
 } as const;
 
 export default async function AdminDoctorsPage() {
-  const ctx = await getAuthContext();
   // Receptionists and pharmacists share the admin portal but not doctor verification.
-  if (!ctx?.roles.includes("admin")) redirect("/admin/dashboard");
+  await requireAdminSection("doctors");
 
   const [applications, doctors, demoCount] = await Promise.all([
     getApplications(),

@@ -8,12 +8,22 @@ import { Button } from "@/components/ui/button";
 import { portals, type PortalRole } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-export function PortalNav({ role, pathname }: { role: PortalRole; pathname: string | null }) {
+export function PortalNav({
+  role,
+  pathname,
+  allowed,
+}: {
+  role: PortalRole;
+  pathname: string | null;
+  /** when set, only these slugs are shown (role-based admin menu) */
+  allowed?: readonly string[];
+}) {
   const config = portals[role];
+  const items = allowed ? config.nav.filter((n) => allowed.includes(n.slug)) : config.nav;
   return (
     <nav aria-label={config.title}>
       <ul className="grid gap-0.5">
-        {config.nav.map((item) => {
+        {items.map((item) => {
           const href = `${config.base}/${item.slug}`;
           const active = pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
           const Icon = item.icon;
@@ -38,11 +48,19 @@ export function PortalNav({ role, pathname }: { role: PortalRole; pathname: stri
   );
 }
 
-export function PortalNavActive({ role }: { role: PortalRole }) {
-  return <PortalNav role={role} pathname={usePathname()} />;
+export function PortalNavActive({ role, allowed }: { role: PortalRole; allowed?: readonly string[] }) {
+  return <PortalNav role={role} pathname={usePathname()} allowed={allowed} />;
 }
 
-export function PortalMobileMenu({ role, account }: { role: PortalRole; account?: React.ReactNode }) {
+export function PortalMobileMenu({
+  role,
+  account,
+  allowed,
+}: {
+  role: PortalRole;
+  account?: React.ReactNode;
+  allowed?: readonly string[];
+}) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -63,7 +81,7 @@ export function PortalMobileMenu({ role, account }: { role: PortalRole; account?
           id="portal-nav"
           className="absolute inset-x-0 top-16 border-b border-line bg-apricot-50 px-4 py-3 shadow-panel"
         >
-          <PortalNav role={role} pathname={pathname} />
+          <PortalNav role={role} pathname={pathname} allowed={allowed} />
           {account ? <div className="mt-3 border-t border-line pt-3">{account}</div> : null}
         </div>
       ) : null}
