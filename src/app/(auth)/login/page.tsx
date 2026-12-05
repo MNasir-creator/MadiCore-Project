@@ -31,14 +31,18 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </>
       }
     >
-      <Suspense fallback={<LoginForm />}>
-        <LoginWithParams searchParams={searchParams} />
-      </Suspense>
+      <div className="grid gap-5">
+        <Suspense>
+          <LoginNotices searchParams={searchParams} />
+        </Suspense>
+        {/* Rendered once (not as a Suspense fallback) so typed input is never replaced. */}
+        <LoginForm />
+      </div>
     </AuthCard>
   );
 }
 
-async function LoginWithParams({
+async function LoginNotices({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -47,11 +51,11 @@ async function LoginWithParams({
   const pick = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const notice = notices[pick("notice") ?? ""];
   const error = errors[pick("error") ?? ""];
+  if (!notice && !error) return null;
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-3">
       {notice ? <FormAlert tone={notice.tone}>{notice.text}</FormAlert> : null}
       {error ? <FormAlert tone="error">{error}</FormAlert> : null}
-      <LoginForm next={pick("next")} />
     </div>
   );
 }

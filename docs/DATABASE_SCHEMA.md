@@ -13,6 +13,10 @@ Status: **implemented (Phase 2)** and applied to the cloud project. The migratio
 | `…105635_rls_policies` | RLS on all tables, privilege reset, column-level update grants, directory sync |
 | `…105727_storage_reference_data` | 5 private buckets + storage policies, reference data |
 | `…110138_anon_policy_helper_grants` | lets anonymous visitors evaluate public-read policies |
+| `…122518_demo_doctor_seed_functions` | demo seed and verification functions, `search_doctors`, `get_doctor_profile` |
+| `…124720_booking` | `get_available_slots`, `book_appointment`, `cancel_appointment`, `reschedule_appointment`, notification outbox helper |
+| `…145759_fix_resolve_slot` | fixes an ambiguous column in slot validation |
+| `…145906_fix_cancel_authorisation` | security fix: NULL-safe permission check when cancelling |
 
 Conventions: UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at timestamptz`
 (UTC; displayed in `Asia/Karachi`), foreign keys with explicit `on delete`, `check`

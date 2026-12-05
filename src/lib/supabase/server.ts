@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
@@ -9,6 +10,9 @@ import type { Database } from "@/types/database";
  * Route Handlers. All queries run under Row Level Security.
  */
 export async function createClient() {
+  // Session-bound data is always request-time. Declaring it up front stops prerendering here,
+  // before the auth client reads the clock (Date.now) while loading the session.
+  await connection();
   const cookieStore = await cookies();
   const { supabaseUrl, supabaseKey } = publicEnv();
 

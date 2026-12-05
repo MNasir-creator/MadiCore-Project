@@ -8,6 +8,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input, NativeSelect } from "@/components/ui/input";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { patientRegistrationSchema, type PatientRegistrationInput } from "@/lib/validation/auth";
 import { signUpPatient } from "../actions";
@@ -20,9 +21,15 @@ export function PatientRegistrationForm() {
     formState: { errors },
   } = useForm<PatientRegistrationInput>({ resolver: zodResolver(patientRegistrationSchema) });
   const { pending, formError, run } = useServerActionForm(setError);
+  const hydrated = useHydrated();
 
   return (
-    <form onSubmit={handleSubmit((v) => run(() => signUpPatient(v)))} noValidate className="grid gap-5 sm:grid-cols-2">
+    <form
+      method="post"
+      onSubmit={handleSubmit((v) => run(() => signUpPatient(v)))}
+      noValidate
+      className="grid gap-5 sm:grid-cols-2"
+    >
       {formError ? (
         <FormAlert tone="error" className="sm:col-span-2">
           {formError}
@@ -111,7 +118,7 @@ export function PatientRegistrationForm() {
         ) : null}
       </div>
       <div className="grid gap-4 sm:col-span-2">
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending || !hydrated}>
           {pending ? "Creating account…" : "Create account"}
         </Button>
         <p className="text-sm text-ink-600">

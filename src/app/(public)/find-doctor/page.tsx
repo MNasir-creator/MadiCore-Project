@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Form from "next/form";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Info, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ export default function FindDoctorPage({ searchParams }: PageProps<"/find-doctor
           <p className="mt-3 max-w-2xl text-lg text-ink-600">
             Search by name or specialty, or describe a concern and we&apos;ll suggest the kind of specialist to see.
           </p>
-          <Suspense fallback={<ConcernSearch className="mt-8" />}>
+          <Suspense fallback={<SearchSkeleton />}>
             <ConcernSearchWithParams searchParams={searchParams} />
           </Suspense>
         </div>
@@ -244,6 +245,7 @@ async function DirectoryResults({
     sort: SORTS.includes(sort) ? sort : "match",
     page,
   });
+  await connection(); // "today" depends on the request time, so this part is never prerendered
   const today = clinicToday();
   const pages = Math.max(1, Math.ceil(total / pageSize));
 
@@ -319,5 +321,18 @@ async function DirectoryResults({
         </nav>
       ) : null}
     </section>
+  );
+}
+
+/** Non-interactive placeholder, so nothing typed before the real search box streams in is lost. */
+function SearchSkeleton() {
+  return (
+    <div aria-hidden="true" className="mt-8">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="h-13 rounded-control border border-line bg-paper sm:flex-1" />
+        <div className="h-13 w-40 rounded-control bg-teal-600/70" />
+      </div>
+      <div className="mt-4 h-9 w-2/3 rounded-full bg-paper/70" />
+    </div>
   );
 }

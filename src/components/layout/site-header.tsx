@@ -4,6 +4,9 @@ import { Menu } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { MobileMenu, PublicNavLinks, PublicNavLinksActive } from "./site-nav";
+import { signOut } from "@/app/(auth)/actions";
+import { getAuthContext } from "@/lib/auth/session";
+import { homePathFor } from "@/lib/auth/redirects";
 
 export function SiteHeader() {
   return (
@@ -16,12 +19,9 @@ export function SiteHeader() {
           </Suspense>
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/login">Sign in</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/register">Create account</Link>
-          </Button>
+          <Suspense fallback={<GuestActions />}>
+            <AccountActions />
+          </Suspense>
         </div>
         <Suspense
           fallback={
@@ -30,9 +30,45 @@ export function SiteHeader() {
             </Button>
           }
         >
-          <MobileMenu />
+          <MobileMenuWithSession />
         </Suspense>
       </div>
     </header>
   );
+}
+
+function GuestActions() {
+  return (
+    <>
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/login">Sign in</Link>
+      </Button>
+      <Button asChild size="sm">
+        <Link href="/register">Create account</Link>
+      </Button>
+    </>
+  );
+}
+
+/** Reads the session (request-time), so it streams in behind Suspense. */
+async function AccountActions() {
+  const ctx = await getAuthContext();
+  if (!ctx) return <GuestActions />;
+  return (
+    <>
+      <form action={signOut}>
+        <Button type="submit" variant="ghost" size="sm">
+          Sign out
+        </Button>
+      </form>
+      <Button asChild size="sm">
+        <Link href={homePathFor(ctx)}>My portal</Link>
+      </Button>
+    </>
+  );
+}
+
+async function MobileMenuWithSession() {
+  const ctx = await getAuthContext();
+  return <MobileMenu portalHref={ctx ? homePathFor(ctx) : null} />;
 }

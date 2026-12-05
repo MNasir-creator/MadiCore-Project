@@ -9,3 +9,12 @@ describe("formatting", () => {
     expect(formatPKR(2500)).toMatch(/2,500/);
   });
 });
+
+describe("clinic date formatting", () => {
+  it("reads naturally in Pakistan time", async () => {
+    const { formatClinicDateTime, formatClinicDate } = await import("@/lib/format");
+    // 05:00 UTC = 10:00 in Asia/Karachi
+    expect(formatClinicDateTime("2026-12-18T05:00:00Z").replace(/\s/g, " ")).toMatch(/^Fri,? 18 Dec 2026,? 10:00 am$/i);
+    expect(formatClinicDate("2026-12-18T05:00:00Z")).toBe("18 Dec 2026");
+  });
+});

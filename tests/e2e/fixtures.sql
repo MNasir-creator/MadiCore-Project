@@ -23,6 +23,9 @@ end;
 $$;
 
 -- ===== CLEANUP =====
+-- Appointments and invoices are protected while the patient exists, so remove them first:
+-- delete from public.invoices where patient_id in (select pp.id from public.patient_profiles pp join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
+-- delete from public.appointments where patient_id in (select pp.id from public.patient_profiles pp join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
 -- begin;
 -- set local storage.allow_delete_query = 'true';
 -- delete from storage.objects where bucket_id = 'doctor-credentials' and name like 'e2e00000-0000-4000-8000-000000000002/%';

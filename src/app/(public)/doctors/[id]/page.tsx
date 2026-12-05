@@ -11,6 +11,9 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { DemoNotice, ILLUSTRATIVE_METRICS_NOTICE, SYNTHETIC_DOCTOR_NOTICE } from "@/components/shared/notices";
 import { DAY_NAMES, formatClinicDate, formatClockTime, formatMonthYear, formatPKR } from "@/lib/format";
 import { getDoctorProfile, type DoctorProfile } from "@/services/doctors/directory";
+import { getAvailableSlots } from "@/services/appointments/slots";
+import { getAuthContext } from "@/lib/auth/session";
+import { BookingForm } from "@/components/booking/booking-forms";
 
 export const metadata: Metadata = { title: "Doctor profile" };
 
@@ -149,13 +152,12 @@ async function DoctorProfileView({ params }: { params: Promise<{ id: string }> }
               </Badge>
             ) : null}
           </div>
-          <Button className="mt-5 w-full" size="lg" disabled aria-describedby="booking-note">
-            Book appointment
-          </Button>
-          <p id="booking-note" className="mt-2 text-sm text-ink-600">
-            Online booking opens in the next build phase.
-            {doctor.is_demo ? " Bookings with demo profiles will be marked demo-only." : ""}
-          </p>
+          <div className="mt-5 border-t border-apricot-200 pt-5">
+            <h2 className="mb-4 text-lg font-bold">Book an appointment</h2>
+            <Suspense fallback={<div className="h-48 animate-pulse rounded-control bg-paper/70" />}>
+              <BookingPanel doctor={doctor} />
+            </Suspense>
+          </div>
         </Panel>
 
         <Panel>
@@ -274,5 +276,48 @@ function Procedures({ doctor }: { doctor: DoctorProfile }) {
         </table>
       </div>
     </Panel>
+  );
+}
+
+async function BookingPanel({ doctor }: { doctor: DoctorProfile }) {
+  const [slots, ctx] = await Promise.all([getAvailableSlots(doctor.doctor_id, 14), getAuthContext()]);
+  const clinic = doctor.availability.find((a) => a.clinic)?.clinic;
+  const clinicLabel = clinic ? `${clinic.city}, ${clinic.area}${clinic.is_demo ? " (demo location)" : ""}` : undefined;
+
+  if (!ctx) {
+    return (
+      <div className="grid gap-3">
+        <p className="text-sm text-ink-600">
+          {slots.length > 0
+            ? `${slots.length} free times in the next two weeks. Sign in or create a patient account to book.`
+            : "No free times in the next two weeks."}
+        </p>
+        <Button asChild size="lg">
+          <Link href={`/login?next=/doctors/${doctor.slug}`}>Sign in to book</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/register">Create patient account</Link>
+        </Button>
+      </div>
+    );
+  }
+  if (!ctx.patientId) {
+    return <p className="text-sm text-ink-600">Bookings are made from a patient account.</p>;
+  }
+  return (
+    <div className="grid gap-3">
+      {doctor.is_demo ? (
+        <p className="text-sm text-apricot-700">
+          This is a demo profile, so the booking is a demo booking. No real doctor will see it.
+        </p>
+      ) : null}
+      <BookingForm
+        doctorId={doctor.doctor_id}
+        doctorSlug={doctor.slug}
+        slots={slots.map((s) => ({ starts_at: s.starts_at, consultation_type: s.consultation_type }))}
+        offeredTypes={doctor.consultation_types}
+        clinicLabel={clinicLabel}
+      />
+    </div>
   );
 }
