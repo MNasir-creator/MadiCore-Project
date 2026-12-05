@@ -1,4 +1,3 @@
-// Generated from the live Supabase schema. Regenerate after every migration.
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -1891,6 +1890,17 @@ export type Database = {
       };
       cancel_appointment: {
         Args: { p_appointment_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      doctor_set_appointment_status: {
+        Args: {
+          p_appointment_id: string;
+          p_status: Database["public"]["Enums"]["appointment_status"];
+        };
+        Returns: undefined;
+      };
+      finalize_prescription: {
+        Args: { p_prescription_id: string };
         Returns: undefined;
       };
       get_available_slots: {

@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-05 — end of Phase 4._
+_Last updated: 2026-12-05 — end of Phase 5._
 
 ## Phase 1 — Foundation ✅
 
@@ -162,8 +162,62 @@ _Last updated: 2026-12-05 — end of Phase 4._
 - Email and SMS delivery workers arrive in Phase 7; messages are queued in the outbox until then.
 - PDF downloads for prescriptions and invoices arrive with document generation.
 
-## Next: Phase 5 — Doctor portal
+## Phase 5 — Doctor portal and doctor verification ✅
 
-Admin review of doctor applications (approve or reject, view credentials), doctor dashboard with
-today's schedule, confirming pending bookings, availability and time-off editor, patient list,
-consultation notes, and the prescription editor (draft, finalise, PDF).
+### Implemented
+
+| Item | Status | Notes |
+|---|---|---|
+| Admin: doctor applications | ✅ | `/admin/doctors`: licence, qualifications, contact; approve, or reject with a reason the applicant sees. Admin role only (not receptionist/pharmacist) |
+| Credential documents | ✅ | Opened through a 60-second signed link; each view is audit-logged |
+| Admin: publish / hide approved doctors | ✅ | Shows whether opening hours are set; links to the public profile |
+| Doctor dashboard | ✅ | Real counts: today's visits, pending requests, consultations this month, patients, draft prescriptions |
+| Calendar (day, week, month) | ✅ | Status filters; confirm, check in, complete, did not attend, cancel with reason. Check-in/complete only from 30 min before the start (enforced in the database) |
+| Patients list and chart | ✅ | Only patients with a booking; allergies highlighted; chart views are audit-logged |
+| Consultation editor | ✅ | Diagnosis, notes, plan, follow-up. Patients see diagnosis and plan, never the private notes |
+| Prescription editor | ✅ | Draft from a consultation, add/remove medicines, allergy banner, finalise (locked afterwards), delete draft |
+| Prescription PDF | ✅ | `/api/prescriptions/[id]/pdf`; generated on request from the finalised record, RLS decides access, never cached, download audit-logged. Patients download from their portal |
+| Availability and time off | ✅ | Weekly blocks per day/visit type/clinic, pause/resume, overlap check; whole-day time off with a warning about existing bookings |
+| Doctor public profile | ✅ | Bio, languages, fee, visit types, special interest; verified fields read-only |
+| Patients still see their doctor if the profile is hidden | ✅ | Migration `…152332` |
+
+### Design decision
+
+Prescription PDFs are **generated on request** rather than stored. A finalised prescription can't
+change, so the PDF is always identical, and nothing extra sits in storage. Access is decided by the
+same RLS policies as the prescription itself.
+
+### Bugs found and fixed by testing
+
+- The profile, consultation and prescription forms hid the "saved" message because the form still counted as
+  changed; forms now take the saved values as their new starting point.
+- The time in calendar cards wrapped onto two lines.
+
+### Tests performed
+
+- `tests/security/doctor-workflow.test.sql`: **27 checks pass** (admin approval, availability
+  ownership, credential fields locked, unpublished doctors can't be booked or seen by visitors,
+  confirm and early-completion rules, other doctors isolated, consultation and prescription
+  privacy, finalising locks items, notification names no medicine).
+- `tests/e2e/doctor-workflow.cjs`: **46/46 pass** against the cloud database (applicant → admin
+  approval → hours → publication → patient booking → doctor confirms → consultation →
+  prescription → patient PDF download; access checks for patients, doctors, admins and visitors).
+  Test data was removed afterwards.
+- 88 unit tests pass (15 new: availability, time off, consultation, prescription, profile, PDF);
+  lint, typecheck and production build clean.
+
+### Known limitations
+
+- The two clinic locations are still the seeded **demo** locations. Real address and contact
+  details are a clinic decision (admin settings arrive in Phase 8).
+- Voiding and reissuing a finalised prescription needs an admin tool (Phase 8). The database
+  already supports it.
+- Prescription PDFs use standard fonts, so Urdu script is replaced by "?". Embedding an Urdu font is
+  a Phase 9 item.
+- Messages stay "not connected yet" until Phase 7.
+
+## Next: Phase 6 — AI-assisted doctor matching
+
+Deterministic matching first (specialty fit, availability, language, location, experience, fee,
+weights 40/20/15/10/10/5, configurable), with explanations of each recommendation and the emergency
+warning kept in front.

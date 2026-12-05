@@ -17,6 +17,7 @@ Status: **implemented (Phase 2)** and applied to the cloud project. The migratio
 | `…124720_booking` | `get_available_slots`, `book_appointment`, `cancel_appointment`, `reschedule_appointment`, notification outbox helper |
 | `…145759_fix_resolve_slot` | fixes an ambiguous column in slot validation |
 | `…145906_fix_cancel_authorisation` | security fix: NULL-safe permission check when cancelling |
+| `…152332_doctor_portal` | `doctor_set_appointment_status`, `finalize_prescription`; patients can see their own doctors' directory entries |
 
 Conventions: UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at timestamptz`
 (UTC; displayed in `Asia/Karachi`), foreign keys with explicit `on delete`, `check`
@@ -100,7 +101,7 @@ from `private.grant_admin_by_email()` in the SQL editor.
 `private.is_admin()`, `private.has_role(uid, role)`, `private.current_patient_id()`,
 `private.current_doctor_id()`, `private.is_assigned_doctor(doctor_id, patient_id)`,
 `private.is_my_patient(patient_id)`, `private.is_conversation_participant(conversation_id)`,
-`private.doctor_is_public(doctor_id)`. All `security definer`, `set search_path = ''`,
+`private.doctor_is_public(doctor_id)`, `private.is_patient_of(doctor_id)`. All `security definer`, `set search_path = ''`,
 schema-qualified, in the non-exposed `private` schema, with `execute` granted explicitly.
 
 ## Storage buckets (all private)
