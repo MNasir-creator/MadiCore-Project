@@ -4,9 +4,9 @@
 Islamabad and Rawalpindi, with separate patient, doctor and administrator portals.
 Academic ICT project built with Next.js, TypeScript, Tailwind CSS and Supabase.
 
-> Current state: **Phase 1 (foundation) complete.** The public site, auth screens and the three
-> portal shells work. Supabase (database, auth, RLS) is Phase 2. See
-> [`DEVELOPMENT_STATUS.md`](./DEVELOPMENT_STATUS.md).
+> Current state: **Phase 2 (Supabase backend) complete.** Live at
+> https://madicoreproject.vercel.app with real accounts, role-protected portals and a fully
+> RLS-secured database. See [`DEVELOPMENT_STATUS.md`](./DEVELOPMENT_STATUS.md).
 
 ## Tech stack
 
@@ -32,6 +32,10 @@ npm install
 ```bash
 cp .env.example .env.local
 ```
+
+Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase →
+Project Settings → API Keys). Full setup, including how to become an administrator, is in
+[`docs/SUPABASE_SETUP.md`](./docs/SUPABASE_SETUP.md).
 
 ```bash
 npm run dev
@@ -60,15 +64,19 @@ src/app/patient      patient portal (own layout and navigation)
 src/app/doctor       doctor portal
 src/app/admin        administrator portal
 src/components       ui primitives, brand, layout, portal, shared
-src/lib              catalog (specialties, concerns), matching, validation, pulse, format
+src/lib              supabase clients, auth, catalog, matching, validation, pulse, format
+src/proxy.ts         session refresh and optimistic redirects (Next 16's middleware)
+supabase/migrations  database schema, RLS policies, storage, reference data
 tests/unit           Vitest tests
+tests/security       SQL security suite (RLS and roles)
+tests/e2e            browser tests against a running app
 docs/                architecture, schema, design system
 ```
 
 ## Documentation
 
 - [Architecture overview, ER diagram, roadmap, environment variables](./docs/ARCHITECTURE.md)
-- [Database schema (proposed)](./docs/DATABASE_SCHEMA.md)
+- [Database schema](./docs/DATABASE_SCHEMA.md) and [Supabase and Vercel setup](./docs/SUPABASE_SETUP.md)
 - [Design system](./docs/DESIGN_SYSTEM.md) and the [pulse algorithm philosophy](./docs/design/pulse-philosophy.md)
 - [Development status](./DEVELOPMENT_STATUS.md)
 

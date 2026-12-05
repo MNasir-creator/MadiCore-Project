@@ -29,12 +29,3 @@ export function PortalSectionPending({ role, slug }: { role: PortalRole; slug: s
     </>
   );
 }
-
-export function PreviewBanner({ role }: { role: PortalRole }) {
-  return (
-    <p className="mb-6 rounded-control border border-apricot-200 bg-apricot-100 px-4 py-2.5 text-sm text-apricot-700">
-      Interface preview. Sign-in protection for the {role} portal is added in phase 2, so this screen shows no personal
-      data.
-    </p>
-  );
-}

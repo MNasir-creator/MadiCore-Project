@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { LogOut, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { portals, type PortalRole } from "@/lib/navigation";
@@ -13,7 +12,15 @@ const accent: Record<PortalRole, string> = {
   admin: "bg-apricot-100 text-apricot-700",
 };
 
-export function PortalShell({ role, children }: { role: PortalRole; children: React.ReactNode }) {
+export function PortalShell({
+  role,
+  account,
+  children,
+}: {
+  role: PortalRole;
+  account?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const config = portals[role];
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
@@ -25,13 +32,7 @@ export function PortalShell({ role, children }: { role: PortalRole; children: Re
         <Suspense fallback={<PortalNav role={role} pathname={null} />}>
           <PortalNavActive role={role} />
         </Suspense>
-        <div className="mt-auto pt-6">
-          <Button asChild variant="ghost" className="w-full justify-start text-ink-600">
-            <Link href="/login">
-              <LogOut aria-hidden="true" /> Sign out
-            </Link>
-          </Button>
-        </div>
+        <div className="mt-auto pt-6">{account}</div>
       </aside>
 
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur lg:hidden">
@@ -43,7 +44,7 @@ export function PortalShell({ role, children }: { role: PortalRole; children: Re
             </Button>
           }
         >
-          <PortalMobileMenu role={role} />
+          <PortalMobileMenu role={role} account={account} />
         </Suspense>
       </header>
 

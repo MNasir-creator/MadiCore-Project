@@ -1,29 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthPendingNotice } from "@/components/auth/auth-card";
+import { FormAlert } from "@/components/auth/form-alert";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { loginSchema, type LoginInput } from "@/lib/validation/auth";
+import { signIn } from "../actions";
 
-export function LoginForm() {
-  const [pending, setPending] = useState(false);
+export function LoginForm({ next }: { next?: string }) {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
-
-  // Phase 2: server action → supabase.auth.signInWithPassword → redirect by role.
-  const onSubmit = async () => setPending(true);
+  const { pending, formError, run } = useServerActionForm(setError);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5">
+    <form onSubmit={handleSubmit((values) => run(() => signIn(values, next)))} noValidate className="grid gap-5">
+      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
       <Field id="email" label="Email" error={errors.email?.message}>
         <Input
           {...fieldAria("email", errors.email?.message)}
@@ -44,10 +44,9 @@ export function LoginForm() {
           Forgot password?
         </Link>
       </div>
-      <Button type="submit" size="lg" disabled={isSubmitting}>
-        Sign in
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
-      {pending ? <AuthPendingNotice action="sign-in" /> : null}
     </form>
   );
 }

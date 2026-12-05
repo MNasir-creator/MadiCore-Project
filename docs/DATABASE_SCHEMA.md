@@ -1,8 +1,18 @@
-# MediCore — Database Schema (proposed)
+# MediCore — Database Schema
 
-Status: **design, Phase 1.** Migrations implementing this land in Phase 2 under
-`supabase/migrations/`, which then become the source of truth. This document will be updated
-to match the migrations exactly.
+Status: **implemented (Phase 2)** and applied to the cloud project. The migrations in
+`supabase/migrations/` are the source of truth; this document summarises them.
+
+| Migration | Contents |
+|---|---|
+| `…105138_foundation_identity` | enums, `private` schema, `profiles`, `user_roles`, role helpers, `audit_logs` |
+| `…105225_reference_patients_doctors` | specialties, concerns, settings, clinics, patients, doctor tables, availability, outcomes |
+| `…105303_appointments_clinical` | appointments (+ overlap exclusion, status rules), consultations, records, prescriptions, reviews |
+| `…105341_operations_comms` | inventory ledger + `inventory_stock` view, invoices/payments, chat, notifications, outbox, documents, contact |
+| `…105521_auth_rpc` | sign-up trigger, `get_my_context`, admin RPCs, admin bootstrap |
+| `…105635_rls_policies` | RLS on all tables, privilege reset, column-level update grants, directory sync |
+| `…105727_storage_reference_data` | 5 private buckets + storage policies, reference data |
+| `…110138_anon_policy_helper_grants` | lets anonymous visitors evaluate public-read policies |
 
 Conventions: UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at timestamptz`
 (UTC; displayed in `Asia/Karachi`), foreign keys with explicit `on delete`, `check`
@@ -28,7 +38,7 @@ table in `public`.
 | `outbox_status` | pending, processing, sent, failed |
 | `document_classification` | public, internal, confidential_clinical |
 
-## Tables (36 from the brief + 3 additions)
+## Tables (36 from the brief + 2 additions = 38)
 
 | Group | Tables |
 |---|---|
@@ -46,7 +56,7 @@ table in `public`.
 | L. Feedback & outcomes | `doctor_reviews`, `doctor_procedures`, `doctor_outcome_metrics` |
 | M. Concern mapping | `medical_concerns`, `concern_specializations` |
 | N. Security | `uploaded_documents`, `audit_logs` |
-| Additions | `app_settings`, `contact_messages`, `demo_ratings` (synthetic ratings kept apart from `doctor_reviews`) |
+| Additions | `app_settings`, `contact_messages`. Synthetic ratings are `demo_rating`/`demo_review_count` columns on `doctor_directory_profiles` (only allowed when `is_demo`), kept apart from verified `doctor_reviews` |
 
 Columns follow Part 14 of the brief. Notable design decisions:
 
@@ -73,13 +83,21 @@ Columns follow Part 14 of the brief. Notable design decisions:
 - **Outcome metrics** require `source_description`, reporting period and
   `total_cases > 0` when `is_demo = false`; `successful_outcomes <= total_cases`.
 
-## Security helpers (Phase 2)
+## Sign-up and roles
+
+A trigger on `auth.users` creates the profile. Sign-up metadata is used only to fill a patient
+profile (and give the `patient` role) or to create a **pending** doctor application with no role.
+Doctor, staff and admin roles are never derived from metadata. The doctor role comes only from
+`approve_doctor_application()`; staff roles only from `admin_assign_role()`; the first admin only
+from `private.grant_admin_by_email()` in the SQL editor.
+
+## Security helpers
 
 `private.is_admin()`, `private.has_role(uid, role)`, `private.current_patient_id()`,
 `private.current_doctor_id()`, `private.is_assigned_doctor(doctor_id, patient_id)`,
-`private.is_conversation_participant(conversation_id)`. All `security definer`,
-`set search_path = ''`, schema-qualified, in a non-exposed `private` schema, with
-`execute` granted only to `authenticated`.
+`private.is_my_patient(patient_id)`, `private.is_conversation_participant(conversation_id)`,
+`private.doctor_is_public(doctor_id)`. All `security definer`, `set search_path = ''`,
+schema-qualified, in the non-exposed `private` schema, with `execute` granted explicitly.
 
 ## Storage buckets (all private)
 
