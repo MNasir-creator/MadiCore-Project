@@ -1,27 +1,37 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Info } from "lucide-react";
+import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
+import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { contactSchema, type ContactInput } from "@/lib/validation/contact";
+import { submitContactMessage } from "./actions";
 
 export function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    reset,
+    formState: { errors },
   } = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: { topic: "appointments" } });
-
-  // Phase 2: submit through a server action into `contact_messages`.
-  const onSubmit = async () => setSubmitted(true);
+  const { pending, formError, formMessage, run } = useServerActionForm(setError);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-xl gap-5">
+    <form
+      onSubmit={handleSubmit((v) =>
+        run(async () => {
+          const r = await submitContactMessage(v);
+          if (r.ok) reset();
+          return r;
+        }),
+      )}
+      noValidate
+      className="grid max-w-xl gap-5"
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="c-name" label="Your name" error={errors.name?.message}>
           <Input {...fieldAria("c-name", errors.name?.message)} autoComplete="name" {...register("name")} />
@@ -48,16 +58,12 @@ export function ContactForm() {
         <Textarea {...fieldAria("c-message", errors.message?.message)} rows={6} {...register("message")} />
       </Field>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={isSubmitting}>
-          Send message
+        <Button type="submit" disabled={pending}>
+          {pending ? "Sending…" : "Send message"}
         </Button>
       </div>
-      {submitted ? (
-        <p role="status" className="flex gap-2 rounded-control bg-apricot-100 px-4 py-3 text-sm text-apricot-700">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          Your message looks good, but it wasn&apos;t sent: message delivery is connected in the next build phase.
-        </p>
-      ) : null}
+      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
+      {formMessage ? <FormAlert tone="success">{formMessage}</FormAlert> : null}
     </form>
   );
 }

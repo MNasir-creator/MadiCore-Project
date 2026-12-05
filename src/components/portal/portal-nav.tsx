@@ -42,7 +42,7 @@ export function PortalNavActive({ role }: { role: PortalRole }) {
   return <PortalNav role={role} pathname={usePathname()} />;
 }
 
-export function PortalMobileMenu({ role }: { role: PortalRole }) {
+export function PortalMobileMenu({ role, account }: { role: PortalRole; account?: React.ReactNode }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -64,6 +64,7 @@ export function PortalMobileMenu({ role }: { role: PortalRole }) {
           className="absolute inset-x-0 top-16 border-b border-line bg-apricot-50 px-4 py-3 shadow-panel"
         >
           <PortalNav role={role} pathname={pathname} />
+          {account ? <div className="mt-3 border-t border-line pt-3">{account}</div> : null}
         </div>
       ) : null}
     </>

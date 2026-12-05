@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-05 — end of Phase 1._
+_Last updated: 2026-12-05 — end of Phase 2._
 
 ## Phase 1 — Foundation ✅
 
@@ -41,15 +41,54 @@ _Last updated: 2026-12-05 — end of Phase 1._
   is configured.
 - The doctor-application file picker validates type and size but doesn't upload yet.
 
-## Next: Phase 2 — Supabase backend
+## Phase 2 — Supabase backend ✅
 
-1. `supabase init` with local Docker stack; migrations for enums, all tables, indexes, constraints.
-2. `private` schema helper functions; RLS policies for every table; storage buckets and policies.
-3. Auth: `@supabase/ssr` clients, `proxy.ts` session refresh, sign-up with email verification,
-   patient role trigger, doctor application flow, password reset, role-based redirects.
-4. Security tests against the local database (patient isolation, role escalation attempts).
+### Implemented
 
-### Decisions needed from you before or during Phase 2
+| Item | Status | Notes |
+|---|---|---|
+| Cloud project `medicore` (Mumbai) + Vercel env vars | ✅ | Live at madicoreproject.vercel.app |
+| Migrations: 15 enums, 38 tables (all with RLS), 1 view, 88 policies, helpers, triggers | ✅ | `supabase/migrations/`, applied to cloud |
+| RLS on every table, deny-by-default grants, column-level updates | ✅ | Verified by security suite |
+| Double-booking exclusion constraint, status transition rules | ✅ | Tested |
+| Prescription immutability after finalising | ✅ | Tested |
+| Inventory ledger (no negative stock, append-only) | ✅ | Tested |
+| Invoice totals/payment status derived server-side | ✅ | Tested |
+| Private storage buckets + path-based policies | ✅ | Credential upload tested end to end |
+| Sign-up trigger (patient role / pending doctor application) | ✅ | Tested |
+| Admin RPCs: approve/reject application, roles, account status, publication | ✅ | DB-tested; admin UI comes in Phases 5 and 8 |
+| Controlled admin bootstrap (SQL editor only) | ✅ | See docs/SUPABASE_SETUP.md |
+| Supabase SSR clients, `proxy.ts` session refresh, protected routes | ✅ | |
+| Real login, logout, patient registration, doctor application, password reset | ✅ | Login/logout tested end to end |
+| Email confirmation handlers (`/auth/callback`, `/auth/confirm`) | ✅ | Needs the dashboard URL settings |
+| Role-gated patient / doctor / admin portals | ✅ | Tested: patient can't open doctor/admin |
+| Doctor application status page with credential upload | ✅ | Tested |
+| Contact form stored in database | ✅ | Tested |
+| Generated database types | ✅ | `src/types/database.ts` |
+| MFA for privileged accounts | ⏳ | Phase 9 |
+| Realtime channel policies | ⏳ | Phase 7 (chat) |
 
-- A Supabase project (or confirmation to develop against local Supabase first).
-- Clinic cancellation policy: how many hours before an appointment a patient may cancel or reschedule.
+### Tests performed
+
+- Database security suite (`tests/security/rls.test.sql`): **83 + 11 checks pass** on the cloud
+  database, including patient isolation, self-promotion attempts, pending-doctor restrictions,
+  unrelated-doctor access, receptionist/pharmacist limits, chat privacy, anonymous access, double
+  booking, prescription locking, stock ledger and invoice maths. The suite found one real bug
+  (anonymous visitors couldn't read the public directory), fixed in migration `…110138`.
+- End-to-end browser test (`tests/e2e/auth-flows.cjs`) against the cloud database: 12/12 pass.
+- Unit tests: 52 pass. Lint, typecheck and production build: clean.
+- All test accounts and data were removed afterwards.
+
+### Known issues / limitations
+
+- **Email delivery:** Supabase's built-in email only reaches members of your Supabase team. Other
+  people can't register until custom SMTP is set (docs/SUPABASE_SETUP.md, step 4).
+- The URL configuration and email templates must be set in the Supabase dashboard (step 1–2).
+- Portal screens other than the dashboards still show "not connected yet" until their phases.
+
+## Next: Phase 3 — 100 synthetic doctors
+
+Deterministic seed script (`scripts/seed-demo-doctors.ts`) with upserts on `seed_key`, the country
+distribution from the brief, specialties, qualifications from fictional institutions, Islamabad and
+Rawalpindi availability, labelled demo ratings and illustrative procedures, then
+`scripts/verify-demo-data.ts` and a seed report. The find-doctor page then reads the directory.

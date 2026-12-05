@@ -1,29 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthPendingNotice } from "@/components/auth/auth-card";
+import { FormAlert } from "@/components/auth/form-alert";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input, NativeSelect } from "@/components/ui/input";
+import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { patientRegistrationSchema, type PatientRegistrationInput } from "@/lib/validation/auth";
+import { signUpPatient } from "../actions";
 
 export function PatientRegistrationForm() {
-  const [pending, setPending] = useState(false);
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors },
   } = useForm<PatientRegistrationInput>({ resolver: zodResolver(patientRegistrationSchema) });
-
-  // Phase 2: server action → supabase.auth.signUp (email verification) → patient role assigned by DB trigger.
-  const onSubmit = async () => setPending(true);
+  const { pending, formError, run } = useServerActionForm(setError);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit((v) => run(() => signUpPatient(v)))} noValidate className="grid gap-5 sm:grid-cols-2">
+      {formError ? (
+        <FormAlert tone="error" className="sm:col-span-2">
+          {formError}
+        </FormAlert>
+      ) : null}
       <Field id="fullName" label="Full name" error={errors.fullName?.message} className="sm:col-span-2">
         <Input {...fieldAria("fullName", errors.fullName?.message)} autoComplete="name" {...register("fullName")} />
       </Field>
@@ -107,13 +111,12 @@ export function PatientRegistrationForm() {
         ) : null}
       </div>
       <div className="grid gap-4 sm:col-span-2">
-        <Button type="submit" size="lg" disabled={isSubmitting}>
-          Create account
+        <Button type="submit" size="lg" disabled={pending}>
+          {pending ? "Creating account…" : "Create account"}
         </Button>
         <p className="text-sm text-ink-600">
           We&apos;ll email you a link to confirm your address before you can sign in.
         </p>
-        {pending ? <AuthPendingNotice action="account creation" /> : null}
       </div>
     </form>
   );

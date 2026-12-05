@@ -4,14 +4,17 @@ import { Bell, CalendarDays, FileText, Pill, Receipt, Search } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { DashboardPanel } from "@/components/portal/dashboard-panel";
 import { PortalHeading } from "@/components/portal/portal-page";
+import { getAuthContext } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Overview" };
 
-export default function PatientDashboardPage() {
+export default async function PatientDashboardPage() {
+  const ctx = await getAuthContext();
+  const firstName = ctx?.fullName.split(/\s+/)[0];
   return (
     <>
       <PortalHeading
-        title="Welcome to your health space"
+        title={firstName ? `Welcome, ${firstName}` : "Welcome"}
         lead="Book visits, follow up with your doctors and keep every document from your care in one place."
         action={
           <div className="flex flex-wrap gap-2">

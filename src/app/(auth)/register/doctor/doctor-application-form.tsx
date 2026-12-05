@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AuthPendingNotice } from "@/components/auth/auth-card";
+import { FormAlert } from "@/components/auth/form-alert";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { SPECIALIZATIONS } from "@/lib/catalog/specializations";
-import { CREDENTIAL_UPLOAD, doctorApplicationSchema, type DoctorApplicationInput } from "@/lib/validation/auth";
+import { useServerActionForm } from "@/hooks/use-server-action-form";
+import { doctorApplicationSchema, type DoctorApplicationInput } from "@/lib/validation/auth";
+import { applyAsDoctor } from "../../actions";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -21,33 +22,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function DoctorApplicationForm() {
-  const [pending, setPending] = useState(false);
-  const [fileError, setFileError] = useState<string>();
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setError,
+    formState: { errors },
   } = useForm<DoctorApplicationInput>({
     resolver: zodResolver(doctorApplicationSchema),
     defaultValues: { practiceCountry: "Pakistan" },
   });
-
-  const checkFiles = (files: FileList | null) => {
-    if (!files) return setFileError(undefined);
-    for (const f of Array.from(files)) {
-      if (!(CREDENTIAL_UPLOAD.mimeTypes as readonly string[]).includes(f.type))
-        return setFileError(`${f.name} isn't a PDF, JPG or PNG`);
-      if (f.size > CREDENTIAL_UPLOAD.maxBytes) return setFileError(`${f.name} is larger than 5 MB`);
-    }
-    setFileError(undefined);
-  };
-
-  // Phase 2/5: server action → signUp → doctor_applications (status pending_verification)
-  // → documents to the private doctor-credentials bucket. No doctor role is granted here.
-  const onSubmit = async () => setPending(true);
+  const { pending, formError, run } = useServerActionForm(setError);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-8">
+    <form onSubmit={handleSubmit((v) => run(() => applyAsDoctor(v)))} noValidate className="grid gap-8">
+      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
       <Section title="About you">
         <Field id="fullName" label="Full name" error={errors.fullName?.message}>
           <Input {...fieldAria("fullName", errors.fullName?.message)} autoComplete="name" {...register("fullName")} />
@@ -154,21 +142,6 @@ export function DoctorApplicationForm() {
             {...register("licenseNumber")}
           />
         </Field>
-        <Field
-          id="documents"
-          label="Supporting documents"
-          hint="Licence and degree certificates. PDF, JPG or PNG, up to 5 MB each."
-          error={fileError}
-        >
-          <Input
-            {...fieldAria("documents", fileError, "hint")}
-            type="file"
-            multiple
-            accept={CREDENTIAL_UPLOAD.mimeTypes.join(",")}
-            className="h-auto py-2 file:mr-3 file:rounded-md file:border-0 file:bg-teal-50 file:px-3 file:py-1.5 file:font-semibold file:text-teal-700"
-            onChange={(e) => checkFiles(e.target.files)}
-          />
-        </Field>
       </Section>
 
       <Section title="Sign-in details">
@@ -206,10 +179,12 @@ export function DoctorApplicationForm() {
             {errors.attest.message}
           </p>
         ) : null}
-        <Button type="submit" size="lg" disabled={isSubmitting || Boolean(fileError)}>
-          Submit application
+        <Button type="submit" size="lg" disabled={pending}>
+          {pending ? "Submitting…" : "Submit application"}
         </Button>
-        {pending ? <AuthPendingNotice action="submitting applications" /> : null}
+        <p className="text-sm text-ink-600">
+          Next, confirm your email and sign in to upload your licence and degree certificates.
+        </p>
       </div>
     </form>
   );

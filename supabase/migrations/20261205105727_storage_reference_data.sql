@@ -1,0 +1,200 @@
+-- MediCore — 07: private storage buckets, storage policies, reference data
+--
+-- Storage path conventions (first folder is always the ownership key):
+--   doctor-credentials/<user_id>/<application_id>/<file>
+--   profile-images/<user_id>/<file>
+--   medical-records/<patient_profile_id>/<record_id>/<file>
+--   prescriptions/<patient_profile_id>/<prescription_id>.pdf
+--   chat-attachments/<conversation_id>/<message_id>/<file>
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
+  ('doctor-credentials', 'doctor-credentials', false, 5242880, array['application/pdf', 'image/jpeg', 'image/png']),
+  ('profile-images', 'profile-images', false, 2097152, array['image/jpeg', 'image/png', 'image/webp']),
+  ('medical-records', 'medical-records', false, 10485760, array['application/pdf', 'image/jpeg', 'image/png']),
+  ('prescriptions', 'prescriptions', false, 5242880, array['application/pdf']),
+  ('chat-attachments', 'chat-attachments', false, 5242880, array['application/pdf', 'image/jpeg', 'image/png'])
+on conflict (id) do update set public = false,
+  file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- doctor-credentials: the applicant uploads to their own pending application; admins review.
+create policy "credentials: applicant uploads to own pending application"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'doctor-credentials'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+  and exists (
+    select 1 from public.doctor_applications a
+    where a.id::text = (storage.foldername(name))[2]
+      and a.user_id = (select auth.uid())
+      and a.application_status = 'pending_verification'
+  )
+);
+create policy "credentials: applicant or admin reads"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'doctor-credentials'
+  and ((storage.foldername(name))[1] = (select auth.uid())::text or (select private.is_admin()))
+);
+
+-- profile-images: owner manages; staff can view.
+create policy "profile images: owner writes"
+on storage.objects for insert to authenticated
+with check (bucket_id = 'profile-images' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "profile images: owner updates"
+on storage.objects for update to authenticated
+using (bucket_id = 'profile-images' and (storage.foldername(name))[1] = (select auth.uid())::text)
+with check (bucket_id = 'profile-images' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "profile images: owner deletes"
+on storage.objects for delete to authenticated
+using (bucket_id = 'profile-images' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "profile images: owner or staff reads"
+on storage.objects for select to authenticated
+using (bucket_id = 'profile-images' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select private.is_staff())));
+
+-- medical-records: the patient and their treating doctors.
+create policy "medical records: patient or treating doctor reads"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'medical-records'
+  and (
+    (storage.foldername(name))[1] = (select private.current_patient_id())::text
+    or exists (
+      select 1 from public.patient_profiles pp
+      where pp.id::text = (storage.foldername(name))[1] and private.is_my_patient(pp.id)
+    )
+  )
+);
+create policy "medical records: treating doctor uploads"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'medical-records'
+  and exists (
+    select 1 from public.patient_profiles pp
+    where pp.id::text = (storage.foldername(name))[1] and private.is_my_patient(pp.id)
+  )
+);
+
+-- prescriptions: PDFs are written by the server; readable by patient, prescriber, pharmacist.
+create policy "prescriptions: authorised readers"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'prescriptions'
+  and exists (
+    select 1 from public.prescriptions p
+    where p.patient_id::text = (storage.foldername(name))[1]
+      and p.document_path = storage.objects.name
+  )
+);
+
+-- chat-attachments: conversation participants only.
+create policy "chat attachments: participants read"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'chat-attachments'
+  and exists (
+    select 1 from public.conversations c
+    where c.id::text = (storage.foldername(name))[1] and private.is_conversation_participant(c.id)
+  )
+);
+create policy "chat attachments: participants upload"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'chat-attachments'
+  and exists (
+    select 1 from public.conversations c
+    where c.id::text = (storage.foldername(name))[1] and private.is_conversation_participant(c.id)
+  )
+);
+
+-- ---------------------------------------------------------------------------
+-- Reference data (generated by scripts/generate-reference-sql.mts from src/lib/catalog)
+-- ---------------------------------------------------------------------------
+insert into public.specializations (slug, name, description) values
+  ('cardiology', 'Cardiology', 'Heart and blood vessels: chest discomfort, palpitations, blood pressure.'),
+  ('neurology', 'Neurology', 'Brain, spinal cord and nerves: headaches, seizures, numbness.'),
+  ('dermatology', 'Dermatology', 'Skin, hair and nails: rashes, acne, eczema, moles.'),
+  ('orthopedics', 'Orthopedics', 'Bones, joints and muscles: fractures, back pain, sports injuries.'),
+  ('pediatrics', 'Pediatrics', 'Health of infants, children and adolescents.'),
+  ('gynecology', 'Gynecology', 'Women''s reproductive health, pregnancy and menstrual concerns.'),
+  ('oncology', 'Oncology', 'Diagnosis support and treatment planning for cancer.'),
+  ('gastroenterology', 'Gastroenterology', 'Stomach, intestines and liver: acidity, pain, bowel changes.'),
+  ('ophthalmology', 'Ophthalmology', 'Eyes and vision: blurred sight, redness, cataract.'),
+  ('psychiatry', 'Psychiatry', 'Mental health: mood, anxiety, sleep and behaviour.'),
+  ('general-medicine', 'General Medicine', 'First point of care for adults with common or unclear symptoms.'),
+  ('urology', 'Urology', 'Kidneys, bladder and urinary tract; male reproductive health.'),
+  ('neurosurgery', 'Neurosurgery', 'Surgical care of the brain, spine and nerves.'),
+  ('ent', 'ENT', 'Ear, nose and throat: sinus, hearing, tonsils.'),
+  ('pulmonology', 'Pulmonology', 'Lungs and breathing: cough, asthma, shortness of breath.'),
+  ('endocrinology', 'Endocrinology', 'Hormones and metabolism: diabetes, thyroid.'),
+  ('dentistry', 'Dentistry', 'Teeth and gums: pain, cleaning, fillings.'),
+  ('nephrology', 'Nephrology', 'Kidney function, dialysis and fluid balance.'),
+  ('rheumatology', 'Rheumatology', 'Arthritis and autoimmune conditions affecting joints.'),
+  ('general-surgery', 'General Surgery', 'Operations of the abdomen, hernia, gallbladder and soft tissue.')
+on conflict (slug) do update set name = excluded.name, description = excluded.description;
+
+insert into public.medical_concerns (slug, concern_name, keywords) values
+  ('heart', 'Heart-related concerns', array['heart', 'palpitation', 'blood pressure', 'bp', 'hypertension', 'cholesterol', 'chest tightness']::text[]),
+  ('headaches', 'Headaches', array['headache', 'migraine', 'head pain', 'dizzy', 'dizziness', 'vertigo']::text[]),
+  ('skin', 'Skin problems', array['skin', 'rash', 'acne', 'itch', 'eczema', 'mole', 'hair loss', 'pimple']::text[]),
+  ('joints', 'Joint pain', array['joint', 'knee', 'back pain', 'shoulder', 'arthritis', 'sprain', 'bone', 'neck pain']::text[]),
+  ('digestive', 'Digestive problems', array['stomach', 'acidity', 'heartburn', 'diarrhea', 'diarrhoea', 'constipation', 'liver', 'bloating', 'ulcer']::text[]),
+  ('eyes', 'Eye problems', array['eye', 'vision', 'blurred', 'cataract', 'red eye', 'glasses']::text[]),
+  ('child', 'Child health', array['child', 'baby', 'infant', 'vaccination', 'kid', 'toddler', 'newborn']::text[]),
+  ('womens-health', 'Women''s health', array['pregnancy', 'pregnant', 'period', 'menstrual', 'pcos', 'fertility', 'gynae']::text[]),
+  ('breathing', 'Cough and breathing', array['cough', 'asthma', 'wheeze', 'breath', 'chest infection', 'tb']::text[]),
+  ('mental-health', 'Mood, stress and sleep', array['anxiety', 'depression', 'stress', 'sleep', 'insomnia', 'panic', 'mood']::text[]),
+  ('diabetes-thyroid', 'Diabetes and thyroid', array['diabetes', 'sugar', 'thyroid', 'hormone', 'weight gain']::text[]),
+  ('urinary-kidney', 'Urinary and kidney', array['urine', 'urinary', 'kidney', 'stone', 'prostate', 'bladder']::text[]),
+  ('ear-nose-throat', 'Ear, nose and throat', array['ear', 'sinus', 'throat', 'tonsil', 'hearing', 'nose']::text[]),
+  ('teeth', 'Teeth and gums', array['tooth', 'teeth', 'gum', 'dental', 'toothache']::text[])
+on conflict (slug) do update set concern_name = excluded.concern_name, keywords = excluded.keywords;
+
+insert into public.concern_specializations (concern_id, specialization_id, relevance_weight)
+select c.id, s.id, v.weight from (values
+  ('heart', 'cardiology', 1),
+  ('heart', 'general-medicine', 0.5),
+  ('headaches', 'neurology', 1),
+  ('headaches', 'general-medicine', 0.6),
+  ('headaches', 'ent', 0.3),
+  ('headaches', 'ophthalmology', 0.2),
+  ('skin', 'dermatology', 1),
+  ('skin', 'general-medicine', 0.3),
+  ('joints', 'orthopedics', 1),
+  ('joints', 'rheumatology', 0.8),
+  ('joints', 'general-medicine', 0.3),
+  ('digestive', 'gastroenterology', 1),
+  ('digestive', 'general-medicine', 0.5),
+  ('digestive', 'general-surgery', 0.2),
+  ('eyes', 'ophthalmology', 1),
+  ('child', 'pediatrics', 1),
+  ('womens-health', 'gynecology', 1),
+  ('womens-health', 'endocrinology', 0.3),
+  ('breathing', 'pulmonology', 1),
+  ('breathing', 'general-medicine', 0.5),
+  ('breathing', 'ent', 0.3),
+  ('mental-health', 'psychiatry', 1),
+  ('mental-health', 'general-medicine', 0.3),
+  ('diabetes-thyroid', 'endocrinology', 1),
+  ('diabetes-thyroid', 'general-medicine', 0.5),
+  ('urinary-kidney', 'urology', 1),
+  ('urinary-kidney', 'nephrology', 0.8),
+  ('ear-nose-throat', 'ent', 1),
+  ('teeth', 'dentistry', 1)
+) as v(concern_slug, spec_slug, weight)
+join public.medical_concerns c on c.slug = v.concern_slug
+join public.specializations s on s.slug = v.spec_slug
+on conflict (concern_id, specialization_id) do update set relevance_weight = excluded.relevance_weight;
+
+insert into public.clinic_locations (slug, name, city, area, is_demo) values
+  ('isb-demo', 'MediCore Islamabad (demo location)', 'Islamabad', 'Blue Area', true),
+  ('rwp-demo', 'MediCore Rawalpindi (demo location)', 'Rawalpindi', 'Saddar', true)
+on conflict (slug) do update set name = excluded.name, area = excluded.area;
+
+-- Product-design defaults, adjustable by administrators. Not clinical evidence.
+insert into public.app_settings (key, value, description) values
+  ('matching.weights',
+   '{"specialization": 0.40, "qualifications": 0.20, "experience": 0.15, "availability": 0.10, "feedback": 0.10, "location": 0.05}',
+   'Doctor recommendation weights (initial product-design values, not clinical evidence).'),
+  ('clinic.cancellation_window_hours', '24', 'Patients may cancel or reschedule up to this many hours before the appointment.'),
+  ('booking.max_advance_days', '60', 'How far ahead patients can book.')
+on conflict (key) do nothing;
