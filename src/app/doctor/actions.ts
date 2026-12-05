@@ -18,6 +18,7 @@ import {
   timeOffSchema,
 } from "@/lib/validation/doctor";
 import { addDays, karachiMidnight } from "@/services/doctors/portal";
+import { deliverSoon } from "@/services/notifications/outbox";
 
 /** Every action re-checks the role on the server; RLS and the database functions check again. */
 async function requireDoctor() {
@@ -44,6 +45,7 @@ export async function setAppointmentStatus(input: unknown): Promise<ActionResult
     p_status: parsed.data.status,
   });
   if (error) return { ok: false, error: friendlyDbError(error, "We couldn't update this appointment. Try again.") };
+  deliverSoon();
   revalidatePath("/doctor", "layout");
   const done = {
     confirmed: "confirmed",
@@ -64,6 +66,7 @@ export async function cancelAsDoctor(input: unknown): Promise<ActionResult> {
     p_reason: parsed.data.reason,
   });
   if (error) return { ok: false, error: friendlyDbError(error, "We couldn't cancel this appointment. Try again.") };
+  deliverSoon();
   revalidatePath("/doctor", "layout");
   return { ok: true, message: "Appointment cancelled. The patient has been notified." };
 }
@@ -225,6 +228,7 @@ export async function finalizePrescription(input: unknown): Promise<ActionResult
   const supabase = await createClient();
   const { error } = await supabase.rpc("finalize_prescription", { p_prescription_id: parsed.data.id });
   if (error) return { ok: false, error: friendlyDbError(error, "We couldn't finalise this prescription. Try again.") };
+  deliverSoon();
   revalidatePath("/doctor", "layout");
   revalidatePath("/patient/prescriptions");
   return { ok: true, message: "Prescription finalised and shared with the patient." };

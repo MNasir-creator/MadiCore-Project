@@ -1854,6 +1854,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_outbox_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          channel: Database["public"]["Enums"]["notification_channel"];
+          delivery_status: Database["public"]["Enums"]["outbox_status"];
+          oldest: string;
+          total: number;
+        }[];
+      };
       admin_revoke_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"];
@@ -1926,6 +1935,28 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
       };
+      outbox_claim: {
+        Args: {
+          p_channels: Database["public"]["Enums"]["notification_channel"][];
+          p_limit?: number;
+        };
+        Returns: {
+          appointment_starts_at: string;
+          attempts: number;
+          channel: Database["public"]["Enums"]["notification_channel"];
+          doctor_name: string;
+          id: string;
+          payload: Json;
+          recipient_email: string;
+          recipient_name: string;
+          recipient_phone: string;
+          template_key: string;
+        }[];
+      };
+      outbox_complete: {
+        Args: { p_error?: string; p_id: string; p_ok: boolean };
+        Returns: undefined;
+      };
       record_access_event: {
         Args: { p_action: string; p_entity_id: string; p_entity_type: string };
         Returns: undefined;
@@ -1973,6 +2004,7 @@ export type Database = {
           verified_review_count: number;
         }[];
       };
+      start_conversation: { Args: { p_with: string }; Returns: string };
     };
     Enums: {
       account_status: "active" | "suspended" | "deactivated";

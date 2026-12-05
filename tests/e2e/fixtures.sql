@@ -35,6 +35,13 @@ $$;
 --   and status = 'confirmed';
 
 -- ===== CLEANUP =====
+-- Chat files first (storage), then conversations:
+-- begin;
+-- set local storage.allow_delete_query = 'true';
+-- delete from storage.objects where bucket_id = 'chat-attachments' and (storage.foldername(name))[1] in (
+--   select c.id::text from public.conversations c join public.patient_profiles pp on pp.id = c.patient_id join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
+-- commit;
+-- delete from public.conversations where patient_id in (select pp.id from public.patient_profiles pp join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
 -- Clinical rows, appointments and invoices are protected while the people exist, so remove them first:
 -- Finalised prescriptions are locked; test cleanup lifts the lock for one transaction only:
 -- begin;

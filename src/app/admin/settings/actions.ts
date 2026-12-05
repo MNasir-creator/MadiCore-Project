@@ -36,3 +36,18 @@ export async function saveMatchingWeights(input: unknown): Promise<ActionResult>
   revalidatePath("/admin/settings");
   return { ok: true, message: "Saved. New recommendations use these weights straight away." };
 }
+
+export async function sendQueuedNow(): Promise<ActionResult> {
+  const ctx = await getAuthContext();
+  if (!ctx || ctx.accountStatus !== "active" || !ctx.roles.includes("admin"))
+    return { ok: false, error: "Only an administrator can do this." };
+  const { processOutbox } = await import("@/services/notifications/outbox");
+  try {
+    const run = await processOutbox(25);
+    revalidatePath("/admin/settings");
+    if (run.configured.length === 0) return { ok: false, error: "No email or SMS provider is configured yet." };
+    return { ok: true, message: `Sent ${run.sent}, failed ${run.failed}.` };
+  } catch {
+    return { ok: false, error: "Delivery couldn't run. Check that SUPABASE_SECRET_KEY is set on the server." };
+  }
+}

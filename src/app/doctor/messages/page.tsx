@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { PortalSectionPending } from "@/components/portal/portal-page";
-import { findNavItem } from "@/lib/navigation";
+import { MessagesView } from "@/components/messages/messages-view";
 
-export const metadata: Metadata = { title: findNavItem("doctor", "messages")?.label };
+export const metadata: Metadata = { title: "Messages" };
 
-export default function DoctorMessagesPage() {
-  return <PortalSectionPending role="doctor" slug="messages" />;
+export default async function DoctorMessagesPage({ searchParams }: PageProps<"/doctor/messages">) {
+  const sp = await searchParams;
+  const c = Array.isArray(sp.c) ? sp.c[0] : sp.c;
+  return <MessagesView side="doctor" selected={c} />;
 }
