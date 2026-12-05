@@ -4,7 +4,7 @@
 Islamabad and Rawalpindi, with separate patient, doctor and administrator portals.
 Academic ICT project built with Next.js, TypeScript, Tailwind CSS and Supabase.
 
-> Current state: **Phase 2 (Supabase backend) complete.** Live at
+> Current state: **Phase 3 (100 synthetic doctors, live directory) complete.** Live at
 > https://madicoreproject.vercel.app with real accounts, role-protected portals and a fully
 > RLS-secured database. See [`DEVELOPMENT_STATUS.md`](./DEVELOPMENT_STATUS.md).
 
@@ -54,6 +54,8 @@ Open http://localhost:3000.
 | `npm run typecheck` | TypeScript, no emit |
 | `npm test` | Vitest unit tests |
 | `npm run format` | Prettier (with Tailwind class sorting) |
+| `npm run seed:demo` | Regenerate `supabase/seed.sql` (100 synthetic doctors, deterministic) |
+| `npm run verify:demo` | Verify the seed in the database (needs `SUPABASE_SECRET_KEY`) |
 
 ## Project layout
 
@@ -78,12 +80,12 @@ docs/                architecture, schema, design system
 - [Architecture overview, ER diagram, roadmap, environment variables](./docs/ARCHITECTURE.md)
 - [Database schema](./docs/DATABASE_SCHEMA.md) and [Supabase and Vercel setup](./docs/SUPABASE_SETUP.md)
 - [Design system](./docs/DESIGN_SYSTEM.md) and the [pulse algorithm philosophy](./docs/design/pulse-philosophy.md)
-- [Development status](./DEVELOPMENT_STATUS.md)
+- [Development status](./DEVELOPMENT_STATUS.md) and [seed report](./docs/SEED_REPORT.md)
 
 ## Important notices
 
 - **Not for emergencies.** In Pakistan, call 1122.
-- Demonstration doctor profiles (Phase 3) are **synthetic** and are labelled as such. They are
+- The 100 doctor profiles are **synthetic** and are labelled as such. They are
   not real healthcare professionals.
 - Technical safeguards don't amount to legal compliance. A real deployment would first need a
   review of Pakistani law, Islamabad Healthcare Regulatory Authority requirements and

@@ -11,6 +11,8 @@ export function friendlyAuthError(message: string | undefined, code?: string): s
     return "Too many attempts. Wait a few minutes and try again.";
   if (code === "email_address_invalid" || code === "email_address_not_authorized")
     return "We can't send email to that address. Check it, or use a different email.";
+  if (code === "request_timeout" || m.includes("error sending") || m.includes("confirmation email"))
+    return "We couldn't send the confirmation email. Try again in a few minutes.";
   if (code === "same_password") return "Your new password must be different from the old one.";
   if (code === "user_banned") return "This account is suspended. Contact the clinic.";
   return "Something went wrong. Try again in a moment.";

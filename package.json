@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "seed:demo": "node scripts/seed-demo-doctors.mts",
+    "verify:demo": "node --env-file-if-exists=.env.local scripts/verify-demo-data.mts"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",

@@ -65,6 +65,9 @@ describe("friendlyAuthError", () => {
   it("does not reveal whether an email exists", () => {
     expect(friendlyAuthError("Invalid login credentials")).toBe("Email or password is incorrect.");
   });
+  it("explains email sending timeouts", () => {
+    expect(friendlyAuthError("context deadline exceeded", "request_timeout")).toMatch(/confirmation email/);
+  });
   it("explains undeliverable email addresses", () => {
     expect(friendlyAuthError("Email address is invalid", "email_address_invalid")).toMatch(/can't send email/);
   });
