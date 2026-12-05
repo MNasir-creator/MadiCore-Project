@@ -1,8 +1,10 @@
--- ===== SETUP: two confirmed test accounts (synthetic, @medicore.test) =====
+-- ===== SETUP: three confirmed test accounts (synthetic, @medicore.test) =====
+-- patient, doctor applicant, and (for the doctor workflow test) an administrator.
 do $$
 declare
   p uuid := 'e2e00000-0000-4000-8000-000000000001';
   d uuid := 'e2e00000-0000-4000-8000-000000000002';
+  a uuid := 'e2e00000-0000-4000-8000-000000000003';
 begin
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -15,15 +17,32 @@ begin
      extensions.crypt('E2E-test-password-2', extensions.gen_salt('bf')), now(),
      '{"provider":"email","providers":["email"]}',
      '{"signup_type":"doctor_applicant","full_name":"Dr Danish Test","professional_title":"Consultant Cardiologist","specialization_slug":"cardiology","qualifications":["MBBS","FCPS (Cardiology)"],"experience_years":"9","license_number":"PMDC-E2E"}',
-     now(), now(), '', '', '', '', '', '', '', '');
+     now(), now(), '', '', '', '', '', '', '', ''),
+    ('00000000-0000-0000-0000-000000000000', a, 'authenticated', 'authenticated', 'e2e.admin@medicore.test',
+     extensions.crypt('E2E-test-password-3', extensions.gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}', '{"full_name":"Asma Admin"}', now(), now(), '', '', '', '', '', '', '', '');
   insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at) values
     (gen_random_uuid(), p, p::text, 'email', jsonb_build_object('sub', p::text, 'email', 'e2e.patient@medicore.test', 'email_verified', true), now(), now(), now()),
-    (gen_random_uuid(), d, d::text, 'email', jsonb_build_object('sub', d::text, 'email', 'e2e.doctor@medicore.test', 'email_verified', true), now(), now(), now());
+    (gen_random_uuid(), d, d::text, 'email', jsonb_build_object('sub', d::text, 'email', 'e2e.doctor@medicore.test', 'email_verified', true), now(), now(), now()),
+    (gen_random_uuid(), a, a::text, 'email', jsonb_build_object('sub', a::text, 'email', 'e2e.admin@medicore.test', 'email_verified', true), now(), now(), now());
+  insert into public.user_roles (user_id, role) values (a, 'admin');
 end;
 $$;
 
+-- ===== BETWEEN STAGES of doctor-workflow.cjs: let the booked visit "start" =====
+-- update public.appointments set starts_at = now() - interval '10 minutes', ends_at = now() + interval '20 minutes'
+-- where patient_id = (select id from public.patient_profiles where user_id = 'e2e00000-0000-4000-8000-000000000001')
+--   and status = 'confirmed';
+
 -- ===== CLEANUP =====
--- Appointments and invoices are protected while the patient exists, so remove them first:
+-- Clinical rows, appointments and invoices are protected while the people exist, so remove them first:
+-- Finalised prescriptions are locked; test cleanup lifts the lock for one transaction only:
+-- begin;
+-- alter table public.prescription_items disable trigger prescription_items_guard;
+-- delete from public.prescriptions where patient_id in (select pp.id from public.patient_profiles pp join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
+-- alter table public.prescription_items enable trigger prescription_items_guard;
+-- commit;
+-- delete from public.consultations where patient_id in (select pp.id from public.patient_profiles pp join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
 -- delete from public.invoices where patient_id in (select pp.id from public.patient_profiles pp join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
 -- delete from public.appointments where patient_id in (select pp.id from public.patient_profiles pp join auth.users u on u.id = pp.user_id where u.email like '%@medicore.test');
 -- begin;
@@ -31,4 +50,5 @@ $$;
 -- delete from storage.objects where bucket_id = 'doctor-credentials' and name like 'e2e00000-0000-4000-8000-000000000002/%';
 -- commit;
 -- delete from public.contact_messages where email like '%@medicore.test';
+-- delete from public.doctor_profiles where user_id in (select id from auth.users where email like '%@medicore.test');
 -- delete from auth.users where email like '%@medicore.test';

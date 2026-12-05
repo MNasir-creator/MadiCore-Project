@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Pill } from "lucide-react";
+import { Download, Pill } from "lucide-react";
 import { PortalHeading } from "@/components/portal/portal-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +47,14 @@ export default async function PatientPrescriptionsPage() {
                 ))}
               </ul>
               {p.instructions ? <p className="mt-3 text-sm">{p.instructions}</p> : null}
+              <a
+                href={`/api/prescriptions/${p.id}/pdf`}
+                target="_blank"
+                rel="noopener"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline"
+              >
+                <Download className="size-4" aria-hidden="true" /> Download PDF
+              </a>
             </li>
           ))}
         </ul>

@@ -4,7 +4,7 @@
 Islamabad and Rawalpindi, with separate patient, doctor and administrator portals.
 Academic ICT project built with Next.js, TypeScript, Tailwind CSS and Supabase.
 
-> Current state: **Phase 4 (patient portal and online booking) complete.** Live at
+> Current state: **Phase 5 (doctor portal and doctor verification) complete.** Live at
 > https://madicoreproject.vercel.app with real accounts, role-protected portals and a fully
 > RLS-secured database. See [`DEVELOPMENT_STATUS.md`](./DEVELOPMENT_STATUS.md).
 
