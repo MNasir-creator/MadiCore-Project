@@ -15,6 +15,8 @@ export interface DirectorySearch {
   day?: number;
   sort?: DirectorySort;
   page?: number;
+  /** countries where the doctor trained */
+  trainedIn?: string[];
 }
 
 export const DIRECTORY_PAGE_SIZE = 12;
@@ -36,6 +38,7 @@ export async function searchDirectory(search: DirectorySearch) {
     p_sort: search.sort ?? "match",
     p_limit: DIRECTORY_PAGE_SIZE,
     p_offset: (page - 1) * DIRECTORY_PAGE_SIZE,
+    p_training_countries: search.trainedIn?.length ? search.trainedIn : undefined,
   });
   if (error) throw new Error(`Doctor search failed: ${error.message}`);
   const doctors = data ?? [];
@@ -109,4 +112,24 @@ export async function getDoctorProfile(slug: string): Promise<DoctorProfile | nu
   const { data, error } = await supabase.rpc("get_doctor_profile", { p_slug: slug });
   if (error) throw new Error(`Doctor profile failed: ${error.message}`);
   return (data as unknown as DoctorProfile | null) ?? null;
+}
+
+/** Live summary for the home page: how many listed doctors have hours today, and offer online visits. */
+export async function getAvailabilitySummary() {
+  "use cache";
+  cacheTag("directory");
+  cacheLife("minutes");
+  const supabase = createPublicClient();
+  const { data } = await supabase.rpc("search_doctors", { p_limit: 300, p_offset: 0, p_sort: "availability" });
+  const rows = data ?? [];
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
+  const t = new Date(`${today}T00:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + 1);
+  const tomorrow = t.toISOString().slice(0, 10);
+  return {
+    listed: rows.length,
+    hoursToday: rows.filter((d) => d.next_available_date === today).length,
+    hoursTomorrow: rows.filter((d) => d.next_available_date === tomorrow).length,
+    online: rows.filter((d) => d.consultation_types.includes("online")).length,
+  };
 }

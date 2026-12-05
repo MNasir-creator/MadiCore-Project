@@ -329,6 +329,21 @@ and message emails"). Email sending then works without code changes.
 - Clinic locations and contact details are still the demo ones (no screen to edit them yet).
 - Invoices only come from bookings; there is no manual invoice for walk-in services yet.
 
+## Update after Phase 8 — guest booking, training filter, design pass ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Book without an account | ✅ / 🟡 | Name + Pakistani mobile, then book. Uses Supabase anonymous sign-in, so the booking is protected like any patient's. **Needs "Allow anonymous sign-ins" switched on in Supabase** |
+| Guests can create a login later | ✅ | Banner in the patient portal and a *Create your login* form; bookings and history are kept |
+| Guests can never become doctor applicants | ✅ | Enforced in the sign-up trigger |
+| Sign-up without email confirmation | ✅ | If "Confirm email" is switched off in Supabase, new patients go straight to their portal and doctors to their application page |
+| "Trained in" filter on Find a doctor | ✅ | Any combination of the 8 countries, plus a "Trained outside Pakistan" shortcut |
+| Home hero | ✅ | Live strip (doctors seeing patients today or tomorrow, doctors offering online visits, booking without an account) and a clear emergency line with a tap-to-call 1122 |
+| Booking panel | ✅ | Choose the time first, then who it's for; times no longer wrap |
+| Charts | ✅ | No grow animation |
+
+Tests: `tests/security/guest-access.test.sql` 10/10; unit tests for guest and login validation.
+
 ## Next: Phase 9 — Security hardening
 
 Content Security Policy, two-step sign-in (MFA) for staff and doctors, rate limiting on sign-in and

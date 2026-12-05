@@ -6,14 +6,16 @@ import {
   KeyRound,
   LayoutDashboard,
   ScrollText,
+  Siren,
   Stethoscope,
   UserRound,
   Video,
 } from "lucide-react";
+import { Suspense } from "react";
 import { PulseBackdrop } from "@/components/brand/pulse-backdrop";
+import { getAvailabilitySummary } from "@/services/doctors/directory";
 import { Button } from "@/components/ui/button";
 import { ConcernSearch } from "@/components/shared/concern-search";
-import { SPECIALIZATIONS } from "@/lib/catalog/specializations";
 
 const audiences = [
   {
@@ -73,6 +75,42 @@ const safeguards = [
   },
 ];
 
+/** Real figures from the directory, refreshed every few minutes. */
+async function TodayStrip() {
+  const { hoursToday, hoursTomorrow, online } = await getAvailabilitySummary();
+  const soon = hoursToday > 0 ? { when: "today", n: hoursToday } : { when: "tomorrow", n: hoursTomorrow };
+  return (
+    <dl className="grid grid-cols-1 overflow-hidden rounded-panel border border-sun-100 bg-paper/80 text-left shadow-panel backdrop-blur-md sm:grid-cols-3">
+      <div className="flex items-center gap-3 px-5 py-4">
+        <span className="relative flex size-2.5 shrink-0" aria-hidden="true">
+          <span className="absolute inset-0 animate-ping rounded-full bg-sun-500 opacity-60 motion-reduce:animate-none" />
+          <span className="relative size-2.5 rounded-full bg-sun-500" />
+        </span>
+        <div>
+          <dt className="text-sm text-ink-600">Seeing patients {soon.when}</dt>
+          <dd className="font-display text-xl font-bold text-ink-900">
+            {soon.n} doctors
+          </dd>
+        </div>
+      </div>
+      <div className="flex items-center gap-3 border-t border-sun-100 px-5 py-4 sm:border-t-0 sm:border-l">
+        <Video className="size-4 shrink-0 text-teal-600" aria-hidden="true" />
+        <div>
+          <dt className="text-sm text-ink-600">Offer online visits</dt>
+          <dd className="font-display text-xl font-bold text-ink-900">{online} doctors</dd>
+        </div>
+      </div>
+      <div className="flex items-center gap-3 border-t border-sun-100 px-5 py-4 sm:border-t-0 sm:border-l">
+        <UserRound className="size-4 shrink-0 text-teal-600" aria-hidden="true" />
+        <div>
+          <dt className="text-sm text-ink-600">No account needed</dt>
+          <dd className="font-display text-base font-bold text-ink-900">Book with your name and mobile</dd>
+        </div>
+      </div>
+    </dl>
+  );
+}
+
 export default function HomePage() {
   return (
     <>
@@ -95,37 +133,36 @@ export default function HomePage() {
             <HeartPulse className="size-4 text-sun-500" aria-hidden="true" /> Serving Islamabad and Rawalpindi
           </p>
           <h1 className="mt-6 max-w-4xl text-4xl font-extrabold text-balance md:text-6xl md:leading-[1.05]">
-            Your clinic,{" "}
-            <span className="bg-gradient-to-r from-sun-600 via-sun-500 to-sun-300 bg-clip-text text-transparent">
-              connected
-            </span>{" "}
-            from first symptom to follow-up.
+            Your clinic, connected from first symptom to follow-up.
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-pretty text-ink-600 md:text-xl">
-            Find the right specialist, book an in-person or online consultation, and keep your records, prescriptions
-            and invoices in one secure place.
+            Find the right specialist and book a visit in the clinic or online. No account needed to book: just your
+            name and mobile number.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" className="shadow-lift">
               <Link href="/find-doctor">Find a doctor</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="bg-paper/85 backdrop-blur-md">
-              <Link href="/register">Create patient account</Link>
+              <Link href="/match">Help me choose</Link>
             </Button>
           </div>
 
-          <dl className="mt-auto grid w-full max-w-xl grid-cols-3 divide-x divide-sun-100 rounded-panel border border-sun-100 bg-paper/70 py-4 shadow-panel backdrop-blur-md">
-            {[
-              ["Specialties", SPECIALIZATIONS.length],
-              ["Cities", 2],
-              ["Visit types", 2],
-            ].map(([label, value]) => (
-              <div key={label} className="px-4">
-                <dt className="text-sm text-ink-600">{label}</dt>
-                <dd className="font-display text-3xl font-bold text-ink-900">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-auto grid w-full max-w-3xl gap-3 pt-10">
+            <Suspense fallback={<div className="h-[4.5rem] rounded-panel border border-sun-100 bg-paper/70" />}>
+              <TodayStrip />
+            </Suspense>
+            <p className="flex items-center justify-center gap-2 rounded-control border border-coral-600/20 bg-paper/85 px-4 py-2.5 text-sm text-coral-600 backdrop-blur-md">
+              <Siren className="size-4 shrink-0" aria-hidden="true" />
+              <span>
+                Chest pain, trouble breathing or heavy bleeding? Call{" "}
+                <a href="tel:1122" className="font-bold underline">
+                  1122
+                </a>{" "}
+                now. Don&apos;t wait for an appointment.
+              </span>
+            </p>
+          </div>
           <p className="mt-3 hidden text-xs text-ink-600 sm:block">
             Move your pointer across the page and watch the heart rate respond.
           </p>

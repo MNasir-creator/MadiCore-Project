@@ -8,6 +8,8 @@ export interface AuthContext {
   patientId: string | null;
   doctorId: string | null;
   applicationStatus: "pending_verification" | "approved" | "rejected" | "withdrawn" | null;
+  /** booked without registering (anonymous account); can add an email and password later */
+  isGuest?: boolean;
 }
 
 /** Where a user lands after signing in. Most privileged workspace first. */

@@ -42,7 +42,7 @@ export async function signUpPatient(input: unknown): Promise<ActionResult> {
 
   const supabase = await createClient();
   const origin = await siteOrigin();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: v.email,
     password: v.password,
     options: {
@@ -58,6 +58,8 @@ export async function signUpPatient(input: unknown): Promise<ActionResult> {
     },
   });
   if (error) return { ok: false, error: friendlyAuthError(error.message, error.code) };
+  // With email confirmation switched off, Supabase signs the person in straight away.
+  if (data.session) redirect("/patient/dashboard?welcome=1");
   // Same response whether or not the email already had an account (no enumeration).
   redirect("/check-email?for=patient");
 }
@@ -70,7 +72,7 @@ export async function applyAsDoctor(input: unknown): Promise<ActionResult> {
 
   const supabase = await createClient();
   const origin = await siteOrigin();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: v.email,
     password: v.password,
     options: {
@@ -96,6 +98,7 @@ export async function applyAsDoctor(input: unknown): Promise<ActionResult> {
     },
   });
   if (error) return { ok: false, error: friendlyAuthError(error.message, error.code) };
+  if (data.session) redirect("/application");
   redirect("/check-email?for=doctor");
 }
 

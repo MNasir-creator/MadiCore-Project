@@ -82,6 +82,22 @@ signing in takes you to the administrator portal. Further staff roles are assign
 through `admin_assign_role` (admin, receptionist, pharmacist). The doctor role is only ever granted
 by approving a doctor application.
 
+## Booking without an account, and sign-up without email confirmation
+
+Two switches in the Supabase dashboard (Authentication → Sign In / Providers):
+
+1. **Allow anonymous sign-ins: ON.** Lets patients book with just a name and mobile number. Each guest
+   gets a private account protected by the same rules as any patient; they can add an email and
+   password later under Profile → *Create your login*. Until this is on, the booking panel says
+   "Booking without an account isn't switched on yet".
+2. **Email → Confirm email: OFF** (optional). New accounts can sign in straight away. The trade-off:
+   nobody checks the email address belongs to the person, so typos (for example `n.9@gmail.com`)
+   aren't caught and password-reset emails would go to the wrong place. Doctor applications are
+   still checked by an administrator, so doctor access is not affected.
+
+Guests make it easy to create accounts, so turn on **CAPTCHA** (Authentication → Attack
+Protection) when you can; Phase 9 adds it to the forms.
+
 ## Giving staff access (Phase 8)
 
 Reception and pharmacy staff register as normal (patient sign-up) and confirm their email. Then an

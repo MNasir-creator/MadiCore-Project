@@ -25,5 +25,6 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
     patientId: (ctx.patient_id as string | null) ?? null,
     doctorId: (ctx.doctor_id as string | null) ?? null,
     applicationStatus: (ctx.application_status as AuthContext["applicationStatus"]) ?? null,
+    isGuest: ctx.is_guest === true,
   };
 });

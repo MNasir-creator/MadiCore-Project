@@ -2025,6 +2025,7 @@ export type Database = {
           p_query?: string;
           p_sort?: string;
           p_specialties?: string[];
+          p_training_countries?: string[];
         };
         Returns: {
           consultation_fee: number;
