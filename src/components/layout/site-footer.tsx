@@ -7,6 +7,7 @@ const groups = [
     title: "Patients",
     links: [
       { href: "/find-doctor", label: "Find a doctor" },
+      { href: "/match", label: "Get matched" },
       { href: "/register", label: "Create an account" },
       { href: "/login", label: "Sign in" },
     ],

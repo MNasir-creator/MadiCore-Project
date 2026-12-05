@@ -15,6 +15,7 @@ export const siteConfig = {
 
 export const publicNav = [
   { href: "/find-doctor", label: "Find a doctor" },
+  { href: "/match", label: "Get matched" },
   { href: "/services", label: "Services" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

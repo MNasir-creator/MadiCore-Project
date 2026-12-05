@@ -163,7 +163,7 @@ src/
     api/                 route handlers (documents, notifications worker, ai-match) — Phase 2+
   components/
     ui/                  primitives
-    brand/               Logo, PulseMonitor (ECG canvas)
+    brand/               Logo, PulseBackdrop (full-width ECG canvas)
     layout/              SiteHeader, SiteFooter, PortalShell
     shared/              EmptyState, PageHeader, notices
     patient/ doctor/ admin/

@@ -17,6 +17,14 @@
   --color-teal-600: #0b6e69;
   --color-teal-700: #08524e;
 
+  /* Heartbeat orange: the hero trace and warm highlights (decorative; text uses sun-700) */
+  --color-sun-50: #fff3ea;
+  --color-sun-100: #ffe4d1;
+  --color-sun-300: #ffb27a;
+  --color-sun-500: #f97a2b;
+  --color-sun-600: #e8631a;
+  --color-sun-700: #b44a0f;
+
   --color-pulse-50: #e7f7ef;
   --color-pulse-500: #1fa971;
   --color-pulse-700: #157a55;
@@ -122,6 +130,21 @@
     40px 40px,
     8px 8px,
     8px 8px;
+}
+
+/* Hero ECG grid that fades out towards the edges. */
+@utility ecg-grid-fade {
+  background-image:
+    linear-gradient(to right, rgb(249 122 43 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(249 122 43 / 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgb(249 122 43 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(249 122 43 / 0.045) 1px, transparent 1px);
+  background-size:
+    48px 48px,
+    48px 48px,
+    12px 12px,
+    12px 12px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 60%, black 35%, transparent 100%);
 }
 
 @utility container-page {
