@@ -82,6 +82,32 @@ signing in takes you to the administrator portal. Further staff roles are assign
 through `admin_assign_role` (admin, receptionist, pharmacist). The doctor role is only ever granted
 by approving a doctor application.
 
+## Sending appointment and message emails (Phase 7)
+
+Login and sign-up emails are sent by Supabase. Everything else (appointment confirmations,
+cancellations, prescription ready, new messages) is sent by the app itself, so it needs the same
+Gmail details in Vercel:
+
+1. Vercel → project **madicore_project** → Settings → Environment Variables.
+2. Add these, ticking **Production** and **Preview**:
+
+| Name | Value | Sensitive? |
+|---|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` | no |
+| `SMTP_PORT` | `587` | no |
+| `SMTP_USER` | your Gmail address | no |
+| `SMTP_PASSWORD` | the 16-character Gmail **app password** (the one used in Supabase SMTP) | **yes** |
+| `EMAIL_FROM` | `MediCore <your Gmail address>` | no |
+| `CRON_SECRET` | any long random text (for example 40 random letters and numbers) | **yes** |
+
+3. Redeploy (Deployments → ⋯ → Redeploy) so the new variables take effect.
+4. Sign in as admin → Settings → **Notification delivery** should show Email as *Connected*.
+   Press **Send queued messages now** to send anything already waiting.
+
+Emails never contain medical details: they say what happened and link back to the portal.
+SMS needs a paid Twilio account (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`);
+until then texts stay queued.
+
 ## Security advisor notes
 
 - *Signed-in users can execute SECURITY DEFINER function* (8 functions): intentional. These are

@@ -8,6 +8,7 @@ import { friendlyDbError } from "@/lib/actions/db-errors";
 import { fieldErrorsFrom, type ActionResult } from "@/lib/actions/result";
 import { bookingSchema, cancelSchema, rescheduleSchema } from "@/lib/validation/booking";
 import { patientProfileSchema } from "@/lib/validation/profile";
+import { deliverSoon } from "@/services/notifications/outbox";
 
 export async function bookAppointment(input: unknown): Promise<ActionResult> {
   const parsed = bookingSchema.safeParse(input);
@@ -28,6 +29,7 @@ export async function bookAppointment(input: unknown): Promise<ActionResult> {
   });
   if (error || !data) return { ok: false, error: friendlyDbError(error, "We couldn't book that time. Try again.") };
 
+  deliverSoon();
   revalidatePath(`/doctors/${v.doctorSlug}`);
   revalidatePath("/patient", "layout");
   redirect(`/patient/appointments?booked=${data}`);
@@ -43,6 +45,7 @@ export async function cancelAppointment(input: unknown): Promise<ActionResult> {
     p_reason: parsed.data.reason,
   });
   if (error) return { ok: false, error: friendlyDbError(error, "We couldn't cancel this appointment. Try again.") };
+  deliverSoon();
   revalidatePath("/patient", "layout");
   return { ok: true, message: "Appointment cancelled." };
 }
@@ -56,6 +59,7 @@ export async function rescheduleAppointment(input: unknown): Promise<ActionResul
     p_new_starts_at: parsed.data.startsAt,
   });
   if (error) return { ok: false, error: friendlyDbError(error, "We couldn't move this appointment. Try again.") };
+  deliverSoon();
   revalidatePath("/patient", "layout");
   redirect(`/patient/appointments?rescheduled=${parsed.data.appointmentId}`);
 }

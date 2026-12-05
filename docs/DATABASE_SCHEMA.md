@@ -19,6 +19,7 @@ Status: **implemented (Phase 2)** and applied to the cloud project. The migratio
 | `…145906_fix_cancel_authorisation` | security fix: NULL-safe permission check when cancelling |
 | `…152332_doctor_portal` | `doctor_set_appointment_status`, `finalize_prescription`; patients can see their own doctors' directory entries |
 | `…161945_matching_settings` | `admin_set_matching_weights`: validated, audit-logged weight changes |
+| `…163336_messaging_delivery` | `start_conversation`, chat message guard and notification triggers, Realtime publication, delivery worker API (`outbox_claim`, `outbox_complete`, service role only), `admin_outbox_stats` |
 
 Conventions: UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at timestamptz`
 (UTC; displayed in `Asia/Karachi`), foreign keys with explicit `on delete`, `check`

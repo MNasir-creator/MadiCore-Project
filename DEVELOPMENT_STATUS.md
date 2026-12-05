@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-05 — end of Phase 6._
+_Last updated: 2026-12-05 — end of Phase 7._
 
 ## Phase 1 — Foundation ✅
 
@@ -241,11 +241,9 @@ same RLS policies as the prescription itself.
 | Feedback | Verified average (3+ reviews); else illustrative demo rating (demo doctors only); else 0.5 |
 | Location | 1 in the chosen city or online, 0.4 other city, 0.5 if not listed, 1 with no preference |
 
-### AI layer: not built (needs your decision)
+### Decision: rule-based only
 
-Matching is fully deterministic. An optional AI step (for example, reading free-text concerns that the
-keyword list misses) would need an Anthropic API key and would cost money per request. It is not
-built and nothing is sent to any AI service.
+The project owner chose to keep matching rule-based. No AI service is used and nothing is sent to one.
 
 ### Tests performed
 
@@ -260,7 +258,38 @@ built and nothing is sent to any AI service.
 - "Next open day" uses the weekly hours, not individual free slots (the booking panel shows real slots).
 - Location uses the doctor's listed practice city; doctors can't yet set their own.
 
-## Next: Phase 7 — Messaging and notifications delivery
+## Phase 7 — Messaging and notification delivery ✅
 
-Private realtime chat between patients and their doctors, and the email/SMS workers that send the
-queued notifications.
+### Implemented
+
+| Item | Status | Notes |
+|---|---|---|
+| Private chat, patient ↔ doctor | ✅ | Only with a booking; demo doctors can't be messaged; admins have no access |
+| Live updates | ✅ | Supabase Realtime; new messages and read receipts appear without reloading (RLS applies) |
+| Attachments | ✅ | PDF/JPG/PNG up to 5 MB in the private `chat-attachments` bucket; opened by 60-second signed links; path checked in the database |
+| Unread counts, read receipts, "New message" alerts | ✅ | One unread alert per conversation; alerts never include the message text |
+| Email delivery | ✅ / 🟡 | SMTP (e.g. Gmail) sends straight after each action plus a daily catch-up (Vercel Cron). **Needs the SMTP variables in Vercel** — until then emails stay queued |
+| SMS delivery | 🟡 | Twilio adapter built; paid account needed, so texts stay queued |
+| Retry and safety | ✅ | Atomic claiming (no double sends), 5 attempts with back-off, errors stored without addresses |
+| Admin → Settings → Notification delivery | ✅ | Connected/not configured, queued/sent/failed counts, "Send queued messages now" |
+
+### Tests performed
+
+- `tests/security/messaging.test.sql`: **27 checks pass** (relationship required, no demo doctors,
+  no spoofed senders, other patients and admins locked out, message text never in alerts, one alert
+  per conversation, attachment paths, worker API closed to users, claim/back-off/retry/success).
+- `tests/e2e/messaging.cjs`: **16/16 pass** with two live browsers (message and reply arrive
+  without reloading, attachment upload and signed download, read receipt, validation, privacy,
+  cron endpoint refuses callers without the secret).
+- 113 unit tests pass (10 new: templates, phone numbers, delivery loop); lint, typecheck, build clean.
+- Test data (accounts, chats, files) removed afterwards.
+
+### Needs you
+
+Add the SMTP and `CRON_SECRET` variables in Vercel (docs/SUPABASE_SETUP.md, "Sending appointment
+and message emails"). Email sending then works without code changes.
+
+## Next: Phase 8 — Administration
+
+Admin dashboard with real numbers, patients and appointments management, billing and payments,
+inventory with batches and expiry alerts, analytics charts and CSV reports.
