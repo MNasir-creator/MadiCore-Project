@@ -35,6 +35,7 @@ export function SlotPicker({
   askReason = false,
   submitLabel,
   clinicLabel,
+  beforeSubmit,
   onSubmit,
 }: {
   slots: PickerSlot[];
@@ -43,6 +44,8 @@ export function SlotPicker({
   askReason?: boolean;
   submitLabel: string;
   clinicLabel?: string;
+  /** extra fields shown after the time is chosen, just above the button (e.g. guest details) */
+  beforeSubmit?: React.ReactNode;
   onSubmit: (startsAt: string, type: VisitType, reason: string) => Promise<ActionResult | undefined>;
 }) {
   const [type, setType] = useState<VisitType>(fixedType ?? offeredTypes[0] ?? "in_person");
@@ -150,7 +153,7 @@ export function SlotPicker({
             <p id="time-label" className="mb-2 text-sm font-semibold">
               Time <span className="font-normal text-ink-600">(Pakistan time)</span>
             </p>
-            <div role="radiogroup" aria-labelledby="time-label" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <div role="radiogroup" aria-labelledby="time-label" className="grid grid-cols-3 gap-2">
               {daySlots.map((s) => (
                 <button
                   key={s.starts_at}
@@ -159,7 +162,7 @@ export function SlotPicker({
                   aria-checked={selected === s.starts_at}
                   onClick={() => setSelected(s.starts_at)}
                   className={cn(
-                    "rounded-control border px-2 py-2 text-sm font-semibold tabular-nums transition-colors",
+                    "rounded-control border px-2 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors",
                     selected === s.starts_at
                       ? "border-teal-600 bg-teal-600 text-white"
                       : "border-line bg-paper hover:border-teal-600 hover:text-teal-700",
@@ -194,6 +197,7 @@ export function SlotPicker({
           {longLabel.format(new Date(selected))}, {type === "online" ? "online" : (clinicLabel ?? "in the clinic")}
         </p>
       ) : null}
+      {beforeSubmit}
       {error ? <FormAlert tone="error">{error}</FormAlert> : null}
       <Button type="button" size="lg" disabled={!selected || pending} onClick={confirm}>
         {pending ? "Saving…" : submitLabel}

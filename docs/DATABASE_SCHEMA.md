@@ -21,6 +21,7 @@ Status: **implemented (Phase 2)** and applied to the cloud project. The migratio
 | `…161945_matching_settings` | `admin_set_matching_weights`: validated, audit-logged weight changes |
 | `…163336_messaging_delivery` | `start_conversation`, chat message guard and notification triggers, Realtime publication, delivery worker API (`outbox_claim`, `outbox_complete`, service role only), `admin_outbox_stats` |
 | `…171019_admin_operations` | staff roles helper, `staff_list_patients`, `staff_patient_names`, `staff_record_payment`, `staff_reverse_payment`, `staff_void_invoice`, `pharmacy_receive_stock`, `pharmacy_dispense` (earliest expiry first), `pharmacy_write_off_expired`, `admin_overview`, team role functions, `void_prescription` |
+| `…205513_guest_patients_training_filter` | guest (anonymous) patients in the sign-up trigger, email sync when a guest adds a login, `is_guest` in `get_my_context`, `search_doctors` gains `p_training_countries` |
 
 Conventions: UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at timestamptz`
 (UTC; displayed in `Asia/Karachi`), foreign keys with explicit `on delete`, `check`

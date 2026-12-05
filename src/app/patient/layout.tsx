@@ -4,6 +4,7 @@ import { PortalAccount } from "@/components/portal/portal-account";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { RoleGate } from "@/components/portal/role-gate";
 import { PulseLoader } from "@/components/shared/pulse-loader";
+import { GuestBanner } from "@/components/patient/guest-banner";
 
 export const metadata: Metadata = {
   title: { template: "%s · Patient · MediCore", default: "Patient portal" },
@@ -21,7 +22,10 @@ export default function PatientLayout({ children }: LayoutProps<"/patient">) {
       }
     >
       <Suspense fallback={<PulseLoader label="Checking your access" />}>
-        <RoleGate portal="patient">{children}</RoleGate>
+        <RoleGate portal="patient">
+          <GuestBanner />
+          {children}
+        </RoleGate>
       </Suspense>
     </PortalShell>
   );

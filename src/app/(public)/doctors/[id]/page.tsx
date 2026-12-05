@@ -6,7 +6,6 @@ import { CalendarClock, ChevronLeft, GraduationCap, Info, Languages, MapPin, Ste
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar";
 import { ProfileStatusBadge, RatingLine } from "@/components/doctors/profile-labels";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { DemoNotice, ILLUSTRATIVE_METRICS_NOTICE, SYNTHETIC_DOCTOR_NOTICE } from "@/components/shared/notices";
 import { DAY_NAMES, formatClinicDate, formatClockTime, formatMonthYear, formatPKR } from "@/lib/format";
@@ -14,6 +13,7 @@ import { getDoctorProfile, type DoctorProfile } from "@/services/doctors/directo
 import { getAvailableSlots } from "@/services/appointments/slots";
 import { getAuthContext } from "@/lib/auth/session";
 import { BookingForm } from "@/components/booking/booking-forms";
+import { GuestBookingForm } from "@/components/booking/guest-booking-form";
 
 export const metadata: Metadata = { title: "Doctor profile" };
 
@@ -285,19 +285,31 @@ async function BookingPanel({ doctor }: { doctor: DoctorProfile }) {
   const clinicLabel = clinic ? `${clinic.city}, ${clinic.area}${clinic.is_demo ? " (demo location)" : ""}` : undefined;
 
   if (!ctx) {
+    if (slots.length === 0) return <p className="text-sm text-ink-600">No free times in the next two weeks.</p>;
     return (
-      <div className="grid gap-3">
+      <div className="grid gap-4">
         <p className="text-sm text-ink-600">
-          {slots.length > 0
-            ? `${slots.length} free times in the next two weeks. Sign in or create a patient account to book.`
-            : "No free times in the next two weeks."}
+          Pick a time, then add the patient&apos;s name and mobile number. No account needed. You can create a login
+          afterwards to keep your history and message the doctor.
         </p>
-        <Button asChild size="lg">
-          <Link href={`/login?next=/doctors/${doctor.slug}`}>Sign in to book</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/register">Create patient account</Link>
-        </Button>
+        {doctor.is_demo ? (
+          <p className="text-sm text-apricot-700">
+            This is a demo profile, so the booking is a demo booking. No real doctor will see it.
+          </p>
+        ) : null}
+        <GuestBookingForm
+          doctorId={doctor.doctor_id}
+          doctorSlug={doctor.slug}
+          slots={slots.map((s) => ({ starts_at: s.starts_at, consultation_type: s.consultation_type }))}
+          offeredTypes={doctor.consultation_types}
+          clinicLabel={clinicLabel}
+        />
+        <p className="border-t border-line pt-3 text-sm text-ink-600">
+          Already registered?{" "}
+          <Link href={`/login?next=/doctors/${doctor.slug}`} className="font-semibold text-teal-700 hover:underline">
+            Sign in to book
+          </Link>
+        </p>
       </div>
     );
   }

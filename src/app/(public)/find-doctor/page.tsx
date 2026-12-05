@@ -19,6 +19,7 @@ import { DoctorCard } from "@/components/doctors/doctor-card";
 import { FiltersPanel } from "@/components/doctors/filters-panel";
 import { DemoNotice } from "@/components/shared/notices";
 import { clinicToday, dayOfWeek } from "@/lib/format";
+import { COUNTRY_PLAN } from "@/lib/demo/catalog";
 import { searchDirectory, type ConsultationType, type DirectorySort } from "@/services/doctors/directory";
 
 export const metadata: Metadata = {
@@ -28,6 +29,13 @@ export const metadata: Metadata = {
 
 type SearchParams = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+const all = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? [v] : []);
+/** Countries in the directory, with Pakistan last so "trained abroad" reads naturally. */
+const TRAINING_COUNTRIES = [...COUNTRY_PLAN.map((c) => c.country)].sort((a, b) =>
+  a === "Pakistan" ? 1 : b === "Pakistan" ? -1 : a.localeCompare(b),
+);
+const trainedFilter = (v: string | string[] | undefined) =>
+  all(v).filter((c) => (TRAINING_COUNTRIES as string[]).includes(c));
 
 export default function FindDoctorPage({ searchParams }: PageProps<"/find-doctor">) {
   return (
@@ -68,7 +76,9 @@ function FiltersSkeleton() {
 
 async function Filters({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
-  const activeCount = ["name", "specialty", "city", "mode", "date"].filter((k) => first(sp[k])).length;
+  const trained = trainedFilter(sp.trained);
+  const activeCount =
+    ["name", "specialty", "city", "mode", "date"].filter((k) => first(sp[k])).length + (trained.length ? 1 : 0);
   return (
     <FiltersPanel activeCount={activeCount}>
       <Form action="/find-doctor" className="mt-4 grid gap-4">
@@ -118,6 +128,32 @@ async function Filters({ searchParams }: { searchParams: Promise<SearchParams> }
               {label}
             </label>
           ))}
+        </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1.5 text-sm font-semibold">Trained in</legend>
+          <Link
+            href={`/find-doctor?${new URLSearchParams([
+              ...(sp.specialty ? [["specialty", first(sp.specialty)]] : []),
+              ...(sp.q ? [["q", first(sp.q)]] : []),
+              ...TRAINING_COUNTRIES.filter((c) => c !== "Pakistan").map((c) => ["trained", c]),
+            ])}`}
+            className="mb-1 text-sm font-semibold text-teal-700 hover:underline"
+          >
+            Trained outside Pakistan
+          </Link>
+          {TRAINING_COUNTRIES.map((c) => (
+            <label key={c} className="flex items-center gap-2.5 text-[0.95rem]">
+              <input
+                type="checkbox"
+                name="trained"
+                value={c}
+                defaultChecked={trained.includes(c)}
+                className="size-4 accent-teal-600"
+              />
+              {c}
+            </label>
+          ))}
+          <p className="text-xs text-ink-600">Leave all unticked for any country.</p>
         </fieldset>
         <div className="grid gap-1.5">
           <Label htmlFor="f-date">Available on</Label>
@@ -250,6 +286,7 @@ async function DirectoryResults({
     day: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dayOfWeek(date) : undefined,
     sort: SORTS.includes(sort) ? sort : "match",
     page,
+    trainedIn: trainedFilter(params.trained),
   });
   await connection(); // "today" depends on the request time, so this part is never prerendered
   const today = clinicToday();
@@ -258,8 +295,9 @@ async function DirectoryResults({
   const pageHref = (n: number) => {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) {
-      const value = first(v);
-      if (value && k !== "page") q.set(k, value);
+      if (k === "page") continue;
+      if (k === "trained") for (const c of all(v)) q.append(k, c);
+      else if (first(v)) q.set(k, first(v));
     }
     if (n > 1) q.set("page", String(n));
     const qs = q.toString();

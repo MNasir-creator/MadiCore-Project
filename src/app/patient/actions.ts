@@ -8,6 +8,8 @@ import { friendlyDbError } from "@/lib/actions/db-errors";
 import { fieldErrorsFrom, type ActionResult } from "@/lib/actions/result";
 import { bookingSchema, cancelSchema, rescheduleSchema } from "@/lib/validation/booking";
 import { patientProfileSchema } from "@/lib/validation/profile";
+import { createLoginSchema } from "@/lib/validation/guest";
+import { friendlyAuthError } from "@/lib/auth/errors";
 import { deliverSoon } from "@/services/notifications/outbox";
 
 export async function bookAppointment(input: unknown): Promise<ActionResult> {
@@ -103,4 +105,41 @@ export async function updatePatientProfile(input: unknown): Promise<ActionResult
     return { ok: false, error: "Your changes couldn't be saved. Try again." };
   revalidatePath("/patient", "layout");
   return { ok: true, message: "Profile saved." };
+}
+
+/**
+ * A guest (anonymous account) adds an email and password, keeping their bookings and history.
+ * With email confirmation off the email applies at once; otherwise Supabase sends a link first.
+ */
+export async function createLogin(input: unknown): Promise<ActionResult> {
+  const parsed = createLoginSchema.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, error: "Check the highlighted fields.", fieldErrors: fieldErrorsFrom(parsed.error.issues) };
+  const ctx = await getAuthContext();
+  if (!ctx?.isGuest) return { ok: false, error: "Your account already has a login." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.updateUser({ email: parsed.data.email });
+  if (error) {
+    if (error.code === "email_exists" || error.code === "user_already_exists")
+      return {
+        ok: false,
+        error: "That email already has an account. Sign out and sign in with it instead.",
+        fieldErrors: { email: "Already registered" },
+      };
+    return { ok: false, error: friendlyAuthError(error.message, error.code) };
+  }
+  if (data.user?.email !== parsed.data.email) {
+    return {
+      ok: true,
+      message:
+        "Check your inbox and open the confirmation link. Then use “Forgot password” on the sign-in page to set your password.",
+    };
+  }
+  const { error: pwError } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (pwError) return { ok: false, error: friendlyAuthError(pwError.message, pwError.code) };
+  revalidatePath("/patient", "layout");
+  return {
+    ok: true,
+    message: "Your login is ready. You can now sign in from any device with this email and password.",
+  };
 }

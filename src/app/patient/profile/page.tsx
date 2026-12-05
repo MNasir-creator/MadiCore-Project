@@ -5,6 +5,8 @@ import { Panel } from "@/components/ui/panel";
 import { getAuthContext } from "@/lib/auth/session";
 import { getMyProfile } from "@/services/patients/queries";
 import { ProfileForm } from "./profile-form";
+import { CreateLoginForm } from "./create-login-form";
+import { PanelHeader } from "@/components/ui/panel";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -18,6 +20,15 @@ export default async function PatientProfilePage() {
   return (
     <>
       <PortalHeading title="Profile" lead="Keep your details current so the clinic can reach you." />
+      {ctx.isGuest ? (
+        <Panel className="mb-6 max-w-3xl scroll-mt-24 border-sun-100" id="create-login">
+          <PanelHeader
+            title="Create your login"
+            description="Keep your bookings, records and messages, and sign in from any device."
+          />
+          <CreateLoginForm />
+        </Panel>
+      ) : null}
       <Panel className="max-w-3xl">
         <ProfileForm
           email={profile?.email_display ?? ""}
