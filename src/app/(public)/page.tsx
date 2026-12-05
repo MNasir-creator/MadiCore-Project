@@ -10,7 +10,7 @@ import {
   UserRound,
   Video,
 } from "lucide-react";
-import { PulseMonitor } from "@/components/brand/pulse-monitor";
+import { PulseBackdrop } from "@/components/brand/pulse-backdrop";
 import { Button } from "@/components/ui/button";
 import { ConcernSearch } from "@/components/shared/concern-search";
 import { SPECIALIZATIONS } from "@/lib/catalog/specializations";
@@ -76,49 +76,59 @@ const safeguards = [
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="container-page grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-700">
-              <HeartPulse className="size-4" aria-hidden="true" /> Serving Islamabad and Rawalpindi
-            </p>
-            <h1 className="mt-5 text-4xl font-extrabold md:text-5xl">
-              Your clinic, connected from first symptom to follow-up.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-ink-600">
-              Find the right specialist, book an in-person or online consultation, and keep your records, prescriptions
-              and invoices in one secure place.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/find-doctor">Find a doctor</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/register">Create patient account</Link>
-              </Button>
-            </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6">
-              <div>
-                <dt className="text-sm text-ink-600">Specialties</dt>
-                <dd className="font-display text-2xl font-bold">{SPECIALIZATIONS.length}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-ink-600">Cities</dt>
-                <dd className="font-display text-2xl font-bold">2</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-ink-600">Visit types</dt>
-                <dd className="font-display text-2xl font-bold">2</dd>
-              </div>
-            </dl>
+      {/* Hero: a full-width heartbeat sweeps behind the content */}
+      <section className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,var(--color-sun-50),transparent_70%),linear-gradient(to_bottom,var(--color-paper),var(--color-apricot-50))]">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 ecg-grid-fade" />
+        <div
+          aria-hidden="true"
+          className="absolute -top-40 left-1/2 -z-10 size-[42rem] -translate-x-1/2 rounded-full bg-sun-100/60 blur-3xl"
+        />
+        <PulseBackdrop className="-z-10" />
+        {/* soft haze keeps the text readable where the trace passes behind it */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[8%] -z-5 mx-auto h-[62%] max-w-4xl bg-[radial-gradient(ellipse_closest-side,rgb(255_255_255/0.88),rgb(255_255_255/0.6)_55%,transparent)]"
+        />
+
+        <div className="container-page flex min-h-[40rem] flex-col items-center pt-16 pb-10 text-center md:min-h-[46rem] md:pt-24">
+          <p className="inline-flex items-center gap-2 rounded-full border border-sun-100 bg-paper/80 px-3.5 py-1.5 text-sm font-semibold text-sun-700 shadow-panel backdrop-blur-md">
+            <HeartPulse className="size-4 text-sun-500" aria-hidden="true" /> Serving Islamabad and Rawalpindi
+          </p>
+          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold text-balance md:text-6xl md:leading-[1.05]">
+            Your clinic,{" "}
+            <span className="bg-gradient-to-r from-sun-600 via-sun-500 to-sun-300 bg-clip-text text-transparent">
+              connected
+            </span>{" "}
+            from first symptom to follow-up.
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg text-pretty text-ink-600 md:text-xl">
+            Find the right specialist, book an in-person or online consultation, and keep your records, prescriptions
+            and invoices in one secure place.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="shadow-lift">
+              <Link href="/find-doctor">Find a doctor</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="bg-paper/85 backdrop-blur-md">
+              <Link href="/register">Create patient account</Link>
+            </Button>
           </div>
-          <figure className="relative">
-            <PulseMonitor className="aspect-[5/4] w-full shadow-lift sm:aspect-[4/3]" />
-            <figcaption className="mt-3 text-sm text-ink-600">
-              Move your pointer across the monitor and watch the rate respond.
-            </figcaption>
-          </figure>
+
+          <dl className="mt-auto grid w-full max-w-xl grid-cols-3 divide-x divide-sun-100 rounded-panel border border-sun-100 bg-paper/70 py-4 shadow-panel backdrop-blur-md">
+            {[
+              ["Specialties", SPECIALIZATIONS.length],
+              ["Cities", 2],
+              ["Visit types", 2],
+            ].map(([label, value]) => (
+              <div key={label} className="px-4">
+                <dt className="text-sm text-ink-600">{label}</dt>
+                <dd className="font-display text-3xl font-bold text-ink-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 hidden text-xs text-ink-600 sm:block">
+            Move your pointer across the page and watch the heart rate respond.
+          </p>
         </div>
       </section>
 

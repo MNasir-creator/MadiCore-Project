@@ -1,7 +1,7 @@
 # Sinus Rhythm — the algorithmic philosophy behind MediCore's pulse
 
 *Written with the algorithmic-art method: a philosophy first, then a seeded algorithm that
-expresses it. Implemented in `src/components/brand/pulse-monitor.tsx` and
+expresses it. Implemented in `src/components/brand/pulse-backdrop.tsx (a full-width orange trace behind the home hero)` and
 `src/lib/pulse/waveform.ts`.*
 
 **Sinus Rhythm** treats a heartbeat as a process, never a drawing. Nothing in the trace is a
