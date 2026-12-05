@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Form from "next/form";
 import Link from "next/link";
-import { Info, UsersRound } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +14,11 @@ import { SPECIALIZATIONS, specializationBySlug } from "@/lib/catalog/specializat
 import { detectEmergency } from "@/lib/matching/emergency";
 import { matchConcerns, suggestSpecialties } from "@/lib/matching/concern-match";
 import { siteConfig } from "@/lib/site";
+import { DoctorCard } from "@/components/doctors/doctor-card";
+import { FiltersPanel } from "@/components/doctors/filters-panel";
+import { DemoNotice } from "@/components/shared/notices";
+import { clinicToday, dayOfWeek } from "@/lib/format";
+import { searchDirectory, type ConsultationType, type DirectorySort } from "@/services/doctors/directory";
 
 export const metadata: Metadata = {
   title: "Find a doctor",
@@ -62,11 +67,9 @@ function FiltersSkeleton() {
 
 async function Filters({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
+  const activeCount = ["name", "specialty", "city", "mode", "date"].filter((k) => first(sp[k])).length;
   return (
-    <aside aria-labelledby="filters-heading">
-      <h2 id="filters-heading" className="text-lg font-bold">
-        Filters
-      </h2>
+    <FiltersPanel activeCount={activeCount}>
       <Form action="/find-doctor" className="mt-4 grid gap-4">
         {sp.q ? <input type="hidden" name="q" value={first(sp.q)} /> : null}
         {sp.concern ? <input type="hidden" name="concern" value={first(sp.concern)} /> : null}
@@ -138,7 +141,7 @@ async function Filters({ searchParams }: { searchParams: Promise<SearchParams> }
           </Button>
         </div>
       </Form>
-    </aside>
+    </FiltersPanel>
   );
 }
 
@@ -188,17 +191,13 @@ async function Results({ searchParams }: { searchParams: Promise<SearchParams> }
         </p>
       ) : null}
 
-      <section aria-labelledby="results-heading">
-        <h2 id="results-heading" className="text-lg font-bold">
-          {specialty ? `${specialty.name} doctors` : "Doctors"}
-        </h2>
-        <EmptyState
-          className="mt-3"
-          icon={UsersRound}
-          title="The doctor directory isn't connected yet"
-          description="Doctor profiles load here from the clinic database once it's connected in the next build phase. Nothing is shown in the meantime, so you won't see sample profiles mistaken for real ones."
-        />
-      </section>
+      <DirectoryResults
+        params={sp}
+        specialties={specialty ? [specialty.slug] : suggestions.map((x) => x.specialization.slug)}
+        heading={
+          specialty ? `${specialty.name} doctors` : suggestions.length > 0 ? "Doctors for this concern" : "All doctors"
+        }
+      />
 
       <section aria-labelledby="browse-heading">
         <h2 id="browse-heading" className="text-lg font-bold">
@@ -216,5 +215,109 @@ async function Results({ searchParams }: { searchParams: Promise<SearchParams> }
         </ul>
       </section>
     </div>
+  );
+}
+
+const SORTS: DirectorySort[] = ["match", "rating", "experience", "fee", "availability"];
+
+async function DirectoryResults({
+  params,
+  specialties,
+  heading,
+}: {
+  params: SearchParams;
+  specialties: string[];
+  heading: string;
+}) {
+  const date = first(params.date);
+  const mode = first(params.mode);
+  const sort = first(params.sort) as DirectorySort;
+  const page = Math.max(1, Number.parseInt(first(params.page) || "1", 10) || 1);
+  const city = first(params.city);
+
+  const { doctors, total, pageSize } = await searchDirectory({
+    query: first(params.name).trim().slice(0, 80) || undefined,
+    specialties,
+    city: city === "islamabad" ? "Islamabad" : city === "rawalpindi" ? "Rawalpindi" : undefined,
+    mode: mode === "in_person" || mode === "online" ? (mode as ConsultationType) : undefined,
+    day: /^\d{4}-\d{2}-\d{2}$/.test(date) ? dayOfWeek(date) : undefined,
+    sort: SORTS.includes(sort) ? sort : "match",
+    page,
+  });
+  const today = clinicToday();
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+
+  const pageHref = (n: number) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      const value = first(v);
+      if (value && k !== "page") q.set(k, value);
+    }
+    if (n > 1) q.set("page", String(n));
+    const qs = q.toString();
+    return qs ? `/find-doctor?${qs}` : "/find-doctor";
+  };
+
+  return (
+    <section aria-labelledby="results-heading">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="results-heading" className="text-lg font-bold">
+          {heading}
+        </h2>
+        <p className="text-sm text-ink-600" aria-live="polite">
+          {total === 0 ? "No matches" : `${total} ${total === 1 ? "doctor" : "doctors"}`}
+        </p>
+      </div>
+      <DemoNotice className="mt-3">
+        These profiles are synthetic demonstration data for an academic project. They are not real healthcare
+        professionals, and ratings and outcome figures are illustrative.
+      </DemoNotice>
+
+      {doctors.length === 0 ? (
+        <EmptyState
+          className="mt-4"
+          icon={SearchX}
+          title="No doctors match these filters"
+          description="Try another day or visit type, or clear the filters to see every doctor."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/find-doctor">Clear filters</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+          {doctors.map((d) => (
+            <DoctorCard key={d.doctor_id} doctor={d} today={today} />
+          ))}
+        </ul>
+      )}
+
+      {pages > 1 ? (
+        <nav aria-label="Result pages" className="mt-6 flex items-center justify-between gap-3">
+          {page > 1 ? (
+            <Button asChild variant="outline">
+              <Link href={pageHref(page - 1)}>
+                <ChevronLeft aria-hidden="true" /> Previous
+              </Link>
+            </Button>
+          ) : (
+            <span />
+          )}
+          <p className="text-sm text-ink-600">
+            Page {page} of {pages}
+          </p>
+          {page < pages ? (
+            <Button asChild variant="outline">
+              <Link href={pageHref(page + 1)}>
+                Next <ChevronRight aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : null}
+    </section>
   );
 }

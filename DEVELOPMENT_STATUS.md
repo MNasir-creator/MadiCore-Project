@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-05 — end of Phase 2._
+_Last updated: 2026-12-05 — end of Phase 3._
 
 ## Phase 1 — Foundation ✅
 
@@ -86,9 +86,39 @@ _Last updated: 2026-12-05 — end of Phase 2._
 - The URL configuration and email templates must be set in the Supabase dashboard (step 1–2).
 - Portal screens other than the dashboards still show "not connected yet" until their phases.
 
-## Next: Phase 3 — 100 synthetic doctors
+## Phase 3 — 100 synthetic doctors ✅
 
-Deterministic seed script (`scripts/seed-demo-doctors.ts`) with upserts on `seed_key`, the country
-distribution from the brief, specialties, qualifications from fictional institutions, Islamabad and
-Rawalpindi availability, labelled demo ratings and illustrative procedures, then
-`scripts/verify-demo-data.ts` and a seed report. The find-doctor page then reads the directory.
+### Implemented
+
+| Item | Status | Notes |
+|---|---|---|
+| Deterministic generator (`src/lib/demo/`) | ✅ | Fixed seed; identical output every run |
+| `npm run seed:demo` → `supabase/seed.sql` | ✅ | Compact payload expanded by `private.seed_demo_doctors()` |
+| Idempotent upsert by `seed_key` | ✅ | Reseed leaves counts unchanged |
+| 100 doctors in the cloud database | ✅ | Country plan, 20 specialties × 5, Islamabad/Rawalpindi demo clinics |
+| Verification (SQL function + `npm run verify:demo`) | ✅ | 12/12 checks pass, see docs/SEED_REPORT.md |
+| Public read functions `search_doctors`, `get_doctor_profile` | ✅ | SECURITY INVOKER, so RLS limits visitors to published profiles |
+| Find-a-doctor results from the database | ✅ | Filters, concern → specialty search, sorting, pagination |
+| Doctor detail pages | ✅ | Bio, qualifications, weekly schedule, procedures with illustrative labels, reviews |
+| Demo labelling everywhere | ✅ | Card badge, page notice, illustrative rating and outcome labels |
+| Booking button | 🟡 | Shown disabled until Phase 4 |
+
+### Tests performed
+
+- Generator unit tests: determinism, counts, distribution, labels, bounds (9 tests; 62 total pass).
+- Database verification: 12/12 checks, fingerprints of database content equal the generator output.
+- Anonymous-visitor checks on the search functions (filters, name search, sorting).
+- Browser check of directory, filters, empty state, profile, mobile layout: no page errors.
+
+### Known limitations
+
+- "Next available" uses the weekly pattern only; real free slots (minus bookings and time off)
+  arrive with booking in Phase 4.
+- A missing doctor page shows the not-found screen but returns HTTP 200, because the page streams
+  before the lookup finishes.
+
+## Next: Phase 4 — Patient portal and booking
+
+Atomic `book_appointment` RPC (availability, time-off and overlap checks in the database), slot
+picker on the doctor page, patient appointments list with cancel and reschedule within the
+24-hour policy, patient profile editing, notifications, and records and billing views.

@@ -1880,6 +1880,7 @@ export type Database = {
         Args: { p_application_id: string };
         Returns: string;
       };
+      get_doctor_profile: { Args: { p_slug: string }; Returns: Json };
       get_my_context: { Args: Record<PropertyKey, never>; Returns: Json };
       record_access_event: {
         Args: { p_action: string; p_entity_id: string; p_entity_type: string };
@@ -1888,6 +1889,41 @@ export type Database = {
       reject_doctor_application: {
         Args: { p_application_id: string; p_reason: string };
         Returns: undefined;
+      };
+      search_doctors: {
+        Args: {
+          p_city?: string;
+          p_day?: number;
+          p_limit?: number;
+          p_mode?: Database["public"]["Enums"]["consultation_type"];
+          p_offset?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_specialties?: string[];
+        };
+        Returns: {
+          consultation_fee: number;
+          consultation_types: Database["public"]["Enums"]["consultation_type"][];
+          demo_rating: number;
+          demo_review_count: number;
+          display_name: string;
+          doctor_id: string;
+          experience_years: number;
+          is_demo: boolean;
+          is_verified: boolean;
+          languages: string[];
+          next_available_date: string;
+          practice_location: string;
+          primary_specialty_name: string;
+          primary_specialty_slug: string;
+          professional_title: string;
+          public_qualifications: Json;
+          slug: string;
+          total_count: number;
+          training_country: string;
+          verified_rating: number;
+          verified_review_count: number;
+        }[];
       };
     };
     Enums: {
