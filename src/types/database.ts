@@ -1875,6 +1875,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_set_matching_weights: {
+        Args: { p_weights: Json };
+        Returns: undefined;
+      };
       approve_doctor_application: {
         Args: { p_application_id: string };
         Returns: string;

@@ -18,6 +18,7 @@ Status: **implemented (Phase 2)** and applied to the cloud project. The migratio
 | `…145759_fix_resolve_slot` | fixes an ambiguous column in slot validation |
 | `…145906_fix_cancel_authorisation` | security fix: NULL-safe permission check when cancelling |
 | `…152332_doctor_portal` | `doctor_set_appointment_status`, `finalize_prescription`; patients can see their own doctors' directory entries |
+| `…161945_matching_settings` | `admin_set_matching_weights`: validated, audit-logged weight changes |
 
 Conventions: UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at timestamptz`
 (UTC; displayed in `Asia/Karachi`), foreign keys with explicit `on delete`, `check`

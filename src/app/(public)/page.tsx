@@ -144,7 +144,7 @@ export default function HomePage() {
               for emergencies.
             </p>
           </div>
-          <ConcernSearch />
+          <ConcernSearch action="/match" submitLabel="Match me" />
         </div>
       </section>
 

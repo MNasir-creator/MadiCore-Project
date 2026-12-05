@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-05 — end of Phase 5._
+_Last updated: 2026-12-05 — end of Phase 6._
 
 ## Phase 1 — Foundation ✅
 
@@ -212,12 +212,55 @@ same RLS policies as the prescription itself.
   details are a clinic decision (admin settings arrive in Phase 8).
 - Voiding and reissuing a finalised prescription needs an admin tool (Phase 8). The database
   already supports it.
-- Prescription PDFs use standard fonts, so Urdu script is replaced by "?". Embedding an Urdu font is
-  a Phase 9 item.
+- The app and its PDFs are English-only by decision (no Urdu text).
 - Messages stay "not connected yet" until Phase 7.
 
-## Next: Phase 6 — AI-assisted doctor matching
+## Phase 6 — Doctor matching ✅
 
-Deterministic matching first (specialty fit, availability, language, location, experience, fee,
-weights 40/20/15/10/10/5, configurable), with explanations of each recommendation and the emergency
-warning kept in front.
+### Implemented
+
+| Item | Status | Notes |
+|---|---|---|
+| Deterministic, explainable scoring (`src/lib/matching/score.ts`) | ✅ | Six factors, each 0–1 with a plain-English reason; weighted into a 0–100 score; deterministic tie-breaks |
+| Weights 40/20/15/10/10/5 | ✅ | Specialty fit, qualifications, experience, availability, feedback, location |
+| Weights configurable by the clinic | ✅ | Admin → Settings; validated in the database (`admin_set_matching_weights`), audit-logged with the previous value |
+| Get matched page (`/match`) | ✅ | Concern or specialty, visit type, city, language, fee limit; top 6 with score ring, "why" summary and a full breakdown |
+| Honest data labels | ✅ | Demo ratings, qualifications and experience are marked "illustrative demo data"; real doctors without 3+ verified reviews get a neutral feedback score |
+| Safety | ✅ | Emergency warning on red-flag words; "not a diagnosis"; nothing typed is stored |
+| Home page and Find a doctor link into matching | ✅ | "Get matched" in the main menu |
+| Home hero redesign | ✅ | Full-width orange heartbeat behind the page |
+
+### How each factor is scored
+
+| Factor | Score |
+|---|---|
+| Specialty fit | Relevance of the doctor's specialty to the concern (1 main, 0.5 related, lower for "sometimes"); 0.5 for everyone if no concern given |
+| Qualifications | 0.2 none listed, 0.45 basic degree only, then 0.7 / 0.9 / 1 for 1 / 2 / 3+ postgraduate qualifications |
+| Experience | Years ÷ 25, capped at 1 |
+| Availability | 1 − days to next open day ÷ 14; 0 if none in two weeks |
+| Feedback | Verified average (3+ reviews); else illustrative demo rating (demo doctors only); else 0.5 |
+| Location | 1 in the chosen city or online, 0.4 other city, 0.5 if not listed, 1 with no preference |
+
+### AI layer: not built (needs your decision)
+
+Matching is fully deterministic. An optional AI step (for example, reading free-text concerns that the
+keyword list misses) would need an Anthropic API key and would cost money per request. It is not
+built and nothing is sent to any AI service.
+
+### Tests performed
+
+- `tests/security/matching-settings.test.sql`: 12 checks pass (patients and visitors can't change
+  weights, invalid weights rejected, audit entry with previous value).
+- 103 unit tests pass (15 new for scoring); lint, typecheck and production build clean.
+- Browser check of `/match`: results and breakdown, emergency warning, unmatched text, fee filter
+  empty state, mobile layout; no page errors.
+
+### Known limitations
+
+- "Next open day" uses the weekly hours, not individual free slots (the booking panel shows real slots).
+- Location uses the doctor's listed practice city; doctors can't yet set their own.
+
+## Next: Phase 7 — Messaging and notifications delivery
+
+Private realtime chat between patients and their doctors, and the email/SMS workers that send the
+queued notifications.

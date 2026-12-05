@@ -185,6 +185,12 @@ async function Results({ searchParams }: { searchParams: Promise<SearchParams> }
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             This suggestion is based on keywords, not a medical assessment. A doctor will advise you properly.
           </p>
+          <Link
+            href={`/match?${new URLSearchParams(concernSlug ? { concern: concernSlug } : { q }).toString()}`}
+            className="mt-3 inline-block text-sm font-semibold text-sun-700 hover:underline"
+          >
+            Get a ranked shortlist with reasons →
+          </Link>
         </section>
       ) : q && !emergency ? (
         <p className="rounded-control bg-apricot-50 px-4 py-3 text-sm text-ink-600">
