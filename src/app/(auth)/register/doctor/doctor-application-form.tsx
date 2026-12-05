@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { SPECIALIZATIONS } from "@/lib/catalog/specializations";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { doctorApplicationSchema, type DoctorApplicationInput } from "@/lib/validation/auth";
 import { applyAsDoctor } from "../../actions";
@@ -32,9 +33,10 @@ export function DoctorApplicationForm() {
     defaultValues: { practiceCountry: "Pakistan" },
   });
   const { pending, formError, run } = useServerActionForm(setError);
+  const hydrated = useHydrated();
 
   return (
-    <form onSubmit={handleSubmit((v) => run(() => applyAsDoctor(v)))} noValidate className="grid gap-8">
+    <form method="post" onSubmit={handleSubmit((v) => run(() => applyAsDoctor(v)))} noValidate className="grid gap-8">
       {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
       <Section title="About you">
         <Field id="fullName" label="Full name" error={errors.fullName?.message}>
@@ -179,7 +181,7 @@ export function DoctorApplicationForm() {
             {errors.attest.message}
           </p>
         ) : null}
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending || !hydrated}>
           {pending ? "Submitting…" : "Submit application"}
         </Button>
         <p className="text-sm text-ink-600">

@@ -4,15 +4,22 @@ import { siteConfig } from "@/lib/site";
  * All timestamps are stored in UTC. Clinic scheduling and display use Asia/Karachi
  * (UTC+5, no daylight saving). These helpers centralise that conversion.
  */
-const dateTime = new Intl.DateTimeFormat("en-PK", {
+const dateTime = new Intl.DateTimeFormat("en-GB", {
   timeZone: siteConfig.timezone,
-  dateStyle: "medium",
-  timeStyle: "short",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
 });
 
-const dateOnly = new Intl.DateTimeFormat("en-PK", {
+const dateOnly = new Intl.DateTimeFormat("en-GB", {
   timeZone: siteConfig.timezone,
-  dateStyle: "medium",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
 });
 
 const timeOnly = new Intl.DateTimeFormat("en-PK", {

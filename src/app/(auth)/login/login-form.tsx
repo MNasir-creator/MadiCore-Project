@@ -8,11 +8,12 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { loginSchema, type LoginInput } from "@/lib/validation/auth";
 import { signIn } from "../actions";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm() {
   const {
     register,
     handleSubmit,
@@ -20,9 +21,17 @@ export function LoginForm({ next }: { next?: string }) {
     formState: { errors },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
   const { pending, formError, run } = useServerActionForm(setError);
+  const hydrated = useHydrated();
 
   return (
-    <form onSubmit={handleSubmit((values) => run(() => signIn(values, next)))} noValidate className="grid gap-5">
+    <form
+      method="post"
+      onSubmit={handleSubmit((values) =>
+        run(() => signIn(values, new URLSearchParams(window.location.search).get("next") ?? undefined)),
+      )}
+      noValidate
+      className="grid gap-5"
+    >
       {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
       <Field id="email" label="Email" error={errors.email?.message}>
         <Input
@@ -44,7 +53,7 @@ export function LoginForm({ next }: { next?: string }) {
           Forgot password?
         </Link>
       </div>
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending || !hydrated}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
     </form>

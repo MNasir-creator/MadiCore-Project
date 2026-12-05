@@ -1880,14 +1880,48 @@ export type Database = {
         Args: { p_application_id: string };
         Returns: string;
       };
+      book_appointment: {
+        Args: {
+          p_doctor_id: string;
+          p_reason?: string;
+          p_starts_at: string;
+          p_type: Database["public"]["Enums"]["consultation_type"];
+        };
+        Returns: string;
+      };
+      cancel_appointment: {
+        Args: { p_appointment_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      get_available_slots: {
+        Args: {
+          p_days?: number;
+          p_doctor_id: string;
+          p_type?: Database["public"]["Enums"]["consultation_type"];
+        };
+        Returns: {
+          clinic_location_id: string;
+          consultation_type: Database["public"]["Enums"]["consultation_type"];
+          ends_at: string;
+          starts_at: string;
+        }[];
+      };
       get_doctor_profile: { Args: { p_slug: string }; Returns: Json };
       get_my_context: { Args: Record<PropertyKey, never>; Returns: Json };
+      mark_all_notifications_read: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       record_access_event: {
         Args: { p_action: string; p_entity_id: string; p_entity_type: string };
         Returns: undefined;
       };
       reject_doctor_application: {
         Args: { p_application_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      reschedule_appointment: {
+        Args: { p_appointment_id: string; p_new_starts_at: string };
         Returns: undefined;
       };
       search_doctors: {

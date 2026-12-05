@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-05 — end of Phase 3._
+_Last updated: 2026-12-05 — end of Phase 4._
 
 ## Phase 1 — Foundation ✅
 
@@ -101,7 +101,7 @@ _Last updated: 2026-12-05 — end of Phase 3._
 | Find-a-doctor results from the database | ✅ | Filters, concern → specialty search, sorting, pagination |
 | Doctor detail pages | ✅ | Bio, qualifications, weekly schedule, procedures with illustrative labels, reviews |
 | Demo labelling everywhere | ✅ | Card badge, page notice, illustrative rating and outcome labels |
-| Booking button | 🟡 | Shown disabled until Phase 4 |
+| Booking button | ✅ | Live since Phase 4 |
 
 ### Tests performed
 
@@ -112,13 +112,58 @@ _Last updated: 2026-12-05 — end of Phase 3._
 
 ### Known limitations
 
-- "Next available" uses the weekly pattern only; real free slots (minus bookings and time off)
-  arrive with booking in Phase 4.
+- "Next available" on directory cards uses the weekly pattern; the booking panel shows real free slots (minus bookings and time off)
+  since Phase 4.
 - A missing doctor page shows the not-found screen but returns HTTP 200, because the page streams
   before the lookup finishes.
 
-## Next: Phase 4 — Patient portal and booking
+## Phase 4 — Patient portal and booking ✅
 
-Atomic `book_appointment` RPC (availability, time-off and overlap checks in the database), slot
-picker on the doctor page, patient appointments list with cancel and reschedule within the
-24-hour policy, patient profile editing, notifications, and records and billing views.
+### Implemented
+
+| Item | Status | Notes |
+|---|---|---|
+| `get_available_slots` | ✅ | Weekly pattern minus bookings and time off, in Asia/Karachi; returns times only |
+| `book_appointment` (atomic) | ✅ | Slot must match the schedule; overlap constraint; 1 h lead; 60-day horizon; max 5 upcoming; no patient double booking |
+| Invoice issued on booking | ✅ | Consultation fee as an invoice item; voided if cancelled unpaid |
+| `cancel_appointment`, `reschedule_appointment` | ✅ | 24-hour patient window (setting `clinic.cancellation_window_hours`) |
+| Notifications | ✅ | In-app + outbox rows (email/SMS by preference); payload holds IDs only |
+| Demo bookings | ✅ | Auto-confirmed and labelled; real doctors' bookings start as pending |
+| Slot picker on doctor pages | ✅ | Visit type, day, time, reason; sign-in prompt when signed out |
+| My appointments, reschedule, cancel | ✅ | Online visits show honest joining instructions (no fake links) |
+| Billing, notifications, records, prescriptions, profile pages | ✅ | Real data under RLS; empty states where nothing exists yet |
+| Dashboard | ✅ | Upcoming visits, unread notifications, outstanding balance |
+| Header shows "My portal" when signed in | ✅ | |
+
+### Bugs found and fixed by testing
+
+- **Security:** `cancel_appointment` let any patient cancel another patient's appointment
+  (a NULL in the permission check). Fixed in migration `…145906`; covered by the booking suite.
+- **Security:** a sign-in submitted before the page finished loading fell back to a GET request,
+  putting the email and password in the URL. All forms now use POST and keep the submit button
+  disabled until the page is interactive.
+- Typing into the login or search box during loading could be lost (a placeholder form was
+  swapped out). Fixed.
+- `resolve_slot` failed on an ambiguous column name. Fixed in `…145759`.
+
+### Tests performed
+
+- `tests/security/booking.test.sql`: 28 checks pass (anonymous access, slot validity, double
+  booking, other-patient isolation, reschedule, cancel, invoice voiding, 24 h window, outbox
+  privacy).
+- `tests/e2e/patient-booking.cjs`: 17/17 pass against the cloud database (sign-in redirect,
+  booking, notification, invoice, dashboard, profile validation and persistence, reschedule,
+  cancel, role isolation). Test data was removed afterwards.
+- 73 unit tests pass; lint, typecheck and production build clean; no server or browser errors.
+
+### Known limitations
+
+- Payments are recorded by staff (Phase 8); there is no online payment.
+- Email and SMS delivery workers arrive in Phase 7; messages are queued in the outbox until then.
+- PDF downloads for prescriptions and invoices arrive with document generation.
+
+## Next: Phase 5 — Doctor portal
+
+Admin review of doctor applications (approve or reject, view credentials), doctor dashboard with
+today's schedule, confirming pending bookings, availability and time-off editor, patient list,
+consultation notes, and the prescription editor (draft, finalise, PDF).

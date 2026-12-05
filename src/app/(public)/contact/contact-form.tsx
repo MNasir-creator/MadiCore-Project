@@ -6,6 +6,7 @@ import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { contactSchema, type ContactInput } from "@/lib/validation/contact";
 import { submitContactMessage } from "./actions";
@@ -19,9 +20,11 @@ export function ContactForm() {
     formState: { errors },
   } = useForm<ContactInput>({ resolver: zodResolver(contactSchema), defaultValues: { topic: "appointments" } });
   const { pending, formError, formMessage, run } = useServerActionForm(setError);
+  const hydrated = useHydrated();
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit((v) =>
         run(async () => {
           const r = await submitContactMessage(v);
@@ -58,7 +61,7 @@ export function ContactForm() {
         <Textarea {...fieldAria("c-message", errors.message?.message)} rows={6} {...register("message")} />
       </Field>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || !hydrated}>
           {pending ? "Sending…" : "Send message"}
         </Button>
       </div>

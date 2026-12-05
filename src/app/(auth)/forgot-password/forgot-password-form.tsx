@@ -7,6 +7,7 @@ import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Field, fieldAria } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useServerActionForm } from "@/hooks/use-server-action-form";
 import { passwordResetRequestSchema } from "@/lib/validation/auth";
 import { requestPasswordReset } from "../actions";
@@ -21,9 +22,15 @@ export function ForgotPasswordForm() {
     formState: { errors },
   } = useForm<Values>({ resolver: zodResolver(passwordResetRequestSchema) });
   const { pending, formError, formMessage, run } = useServerActionForm(setError);
+  const hydrated = useHydrated();
 
   return (
-    <form onSubmit={handleSubmit((v) => run(() => requestPasswordReset(v)))} noValidate className="grid gap-5">
+    <form
+      method="post"
+      onSubmit={handleSubmit((v) => run(() => requestPasswordReset(v)))}
+      noValidate
+      className="grid gap-5"
+    >
       {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
       {formMessage ? <FormAlert tone="success">{formMessage}</FormAlert> : null}
       <Field id="email" label="Email" error={errors.email?.message}>
@@ -34,7 +41,7 @@ export function ForgotPasswordForm() {
           {...register("email")}
         />
       </Field>
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending || !hydrated}>
         {pending ? "Sending…" : "Send reset link"}
       </Button>
     </form>

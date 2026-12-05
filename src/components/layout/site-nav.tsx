@@ -39,7 +39,7 @@ export function PublicNavLinksActive() {
   return <PublicNavLinks pathname={usePathname()} />;
 }
 
-export function MobileMenu() {
+export function MobileMenu({ portalHref = null }: { portalHref?: string | null }) {
   const pathname = usePathname();
   // Remember which page the menu was opened on; navigating away closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -77,12 +77,20 @@ export function MobileMenu() {
               </li>
             ))}
             <li className="mt-2 grid grid-cols-2 gap-2">
-              <Button asChild variant="outline">
-                <Link href="/login">Sign in</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/register">Create account</Link>
-              </Button>
+              {portalHref ? (
+                <Button asChild className="col-span-2">
+                  <Link href={portalHref}>My portal</Link>
+                </Button>
+              ) : (
+                <>
+                  <Button asChild variant="outline">
+                    <Link href="/login">Sign in</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link href="/register">Create account</Link>
+                  </Button>
+                </>
+              )}
             </li>
           </ul>
         </nav>
