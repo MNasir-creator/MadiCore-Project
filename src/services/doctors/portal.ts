@@ -341,3 +341,15 @@ export async function getMyDoctorProfile(doctorId: string) {
     qualifications: quals.data ?? [],
   };
 }
+
+/** The clinic's medicine list for prescribing: names and whether the pharmacy has it in date. */
+export async function getMedicineCatalogue() {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("medicine_catalogue");
+  return (data ?? []).map((m) => ({
+    name: m.name,
+    generic_name: m.generic_name,
+    category: m.category,
+    in_stock: m.in_stock,
+  }));
+}

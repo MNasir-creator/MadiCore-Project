@@ -22,8 +22,8 @@ export function PublicNavLinks({ pathname }: { pathname: string | null }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "rounded-control px-3 py-2 text-[0.95rem] font-semibold text-ink-700 transition-colors hover:text-teal-600",
-                active && "text-teal-600",
+                "nav-underline block rounded-control px-3 py-2 text-[0.95rem] font-semibold text-ink-700 transition-colors hover:text-teal-700",
+                active && "text-teal-700",
               )}
             >
               {item.label}
@@ -62,7 +62,7 @@ export function MobileMenu({ portalHref = null }: { portalHref?: string | null }
         <nav
           id="mobile-nav"
           aria-label="Main"
-          className="absolute inset-x-0 top-16 border-y border-line bg-paper shadow-panel md:hidden"
+          className="absolute inset-x-0 top-16 menu-pop border-y border-line bg-paper shadow-panel md:hidden"
         >
           <ul className="grid gap-1 px-5 py-3">
             {publicNav.map((item) => (
@@ -87,8 +87,14 @@ export function MobileMenu({ portalHref = null }: { portalHref?: string | null }
                     <Link href="/login">Sign in</Link>
                   </Button>
                   <Button asChild>
-                    <Link href="/register">Create account</Link>
+                    <Link href="/find-doctor">Book a visit</Link>
                   </Button>
+                  <Link
+                    href="/register"
+                    className="col-span-2 py-1 text-center text-sm font-semibold text-teal-700 hover:underline"
+                  >
+                    Create an account
+                  </Link>
                 </>
               )}
             </li>

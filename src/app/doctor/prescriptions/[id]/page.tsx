@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { requireDoctorId } from "@/lib/auth/doctor";
 import { formatClinicDateTime } from "@/lib/format";
-import { getPrescriptionForEdit } from "@/services/doctors/portal";
+import { getMedicineCatalogue, getPrescriptionForEdit } from "@/services/doctors/portal";
 import { deleteDraftPrescription, finalizePrescription, removePrescriptionItem, voidPrescription } from "../../actions";
 
 export const metadata: Metadata = { title: "Prescription" };
@@ -21,7 +21,7 @@ export default async function PrescriptionEditorPage({ params }: PageProps<"/doc
   const doctorId = await requireDoctorId();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const rx = await getPrescriptionForEdit(doctorId, id);
+  const [rx, catalogue] = await Promise.all([getPrescriptionForEdit(doctorId, id), getMedicineCatalogue()]);
   if (!rx) notFound();
   const draft = rx.status === "draft";
 
@@ -90,7 +90,7 @@ export default async function PrescriptionEditorPage({ params }: PageProps<"/doc
             {draft ? (
               <div className="mt-5 border-t border-line pt-5">
                 <h3 className="mb-3 font-semibold">Add a medicine</h3>
-                <PrescriptionItemForm prescriptionId={rx.id} />
+                <PrescriptionItemForm prescriptionId={rx.id} catalogue={catalogue} />
               </div>
             ) : null}
           </Panel>

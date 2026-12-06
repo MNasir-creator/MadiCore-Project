@@ -203,3 +203,25 @@ export async function getAuditLog(limit = 60) {
     actor: r.actor_user_id ? (names.get(r.actor_user_id) ?? "Unknown user") : "System",
   }));
 }
+
+// --- Purchase orders -----------------------------------------------------------------
+export async function getPurchaseOrders() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("purchase_orders")
+    .select(
+      "id, order_number, status, notes, created_at, ordered_at, received_at, suppliers(name), purchase_order_items(id, medicine_id, quantity, unit_cost, received_quantity, medicines(name))",
+    )
+    .in("status", ["draft", "ordered", "received"])
+    .order("created_at", { ascending: false })
+    .limit(20);
+  return (data ?? []).map((o) => ({
+    ...o,
+    supplier: (o.suppliers as { name: string } | null)?.name ?? null,
+    items: o.purchase_order_items.map((i) => ({
+      ...i,
+      medicine: (i.medicines as { name: string } | null)?.name ?? "Medicine",
+    })),
+  }));
+}
+export type PurchaseOrder = Awaited<ReturnType<typeof getPurchaseOrders>>[number];

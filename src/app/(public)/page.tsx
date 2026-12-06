@@ -17,6 +17,7 @@ import { PulseBackdrop } from "@/components/brand/pulse-backdrop";
 import { getAvailabilitySummary } from "@/services/doctors/directory";
 import { Button } from "@/components/ui/button";
 import { ConcernTiles } from "@/components/shared/concern-tiles";
+import { Reveal } from "@/components/shared/reveal";
 import { Input } from "@/components/ui/input";
 import Form from "next/form";
 
@@ -219,105 +220,115 @@ export default function HomePage() {
               Describe it in your own words
             </Link>
           </div>
-          <ConcernTiles />
+          <Reveal clip={false}>
+            <ConcernTiles />
+          </Reveal>
         </div>
       </section>
 
       {/* Audiences */}
       <section aria-labelledby="audience-heading" className="container-page py-16 md:py-20">
-        <h2 id="audience-heading" className="max-w-2xl text-2xl font-bold md:text-3xl">
-          One platform, with a separate space for each person in the room.
-        </h2>
-        <div className="mt-10 grid divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
-          {audiences.map((a) => (
-            <div key={a.title} className="py-7 md:px-7 md:first:pl-0 md:last:pr-0">
-              <a.icon className="size-7 text-teal-600" aria-hidden="true" />
-              <h3 className="mt-4 text-xl font-bold">{a.title}</h3>
-              <p className="mt-2 text-ink-600">{a.body}</p>
-              <Link href={a.href} className="mt-4 inline-block font-semibold text-teal-600 hover:underline">
-                {a.cta}
-              </Link>
-            </div>
-          ))}
-        </div>
+        <Reveal>
+          <h2 id="audience-heading" className="max-w-2xl text-2xl font-bold md:text-3xl">
+            One platform, with a separate space for each person in the room.
+          </h2>
+          <div className="mt-10 grid divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
+            {audiences.map((a) => (
+              <div key={a.title} className="py-7 md:px-7 md:first:pl-0 md:last:pr-0">
+                <a.icon className="size-7 text-teal-600" aria-hidden="true" />
+                <h3 className="mt-4 text-xl font-bold">{a.title}</h3>
+                <p className="mt-2 text-ink-600">{a.body}</p>
+                <Link href={a.href} className="mt-4 inline-block font-semibold text-teal-600 hover:underline">
+                  {a.cta}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       {/* Steps */}
       <section aria-labelledby="steps-heading" className="bg-apricot-50">
-        <div className="container-page grid gap-10 py-16 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <h2 id="steps-heading" className="text-2xl font-bold md:text-3xl">
-              How a visit works
-            </h2>
-            <p className="mt-3 max-w-sm text-ink-600">
-              Choose the clinic when you need an examination. Choose online when a conversation is enough.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 shadow-panel">
-                <CalendarCheck2 className="size-4 text-teal-600" aria-hidden="true" /> In-person
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 shadow-panel">
-                <Video className="size-4 text-teal-600" aria-hidden="true" /> Online
-              </span>
-            </div>
-          </div>
-          <ol className="relative grid gap-8 border-l-2 border-apricot-300 pl-8">
-            {steps.map((s, i) => (
-              <li key={s.title} className="relative">
-                <span
-                  className="absolute top-0 -left-[2.95rem] grid size-9 place-items-center rounded-full border-2 border-apricot-300 bg-paper font-display font-bold text-teal-700"
-                  aria-hidden="true"
-                >
-                  {i + 1}
+        <Reveal>
+          <div className="container-page grid gap-10 py-16 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 id="steps-heading" className="text-2xl font-bold md:text-3xl">
+                How a visit works
+              </h2>
+              <p className="mt-3 max-w-sm text-ink-600">
+                Choose the clinic when you need an examination. Choose online when a conversation is enough.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 shadow-panel">
+                  <CalendarCheck2 className="size-4 text-teal-600" aria-hidden="true" /> In-person
                 </span>
-                <h3 className="text-lg font-bold">{s.title}</h3>
-                <p className="mt-1 max-w-prose text-ink-600">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 shadow-panel">
+                  <Video className="size-4 text-teal-600" aria-hidden="true" /> Online
+                </span>
+              </div>
+            </div>
+            <ol className="relative grid gap-8 border-l-2 border-apricot-300 pl-8">
+              {steps.map((s, i) => (
+                <li key={s.title} className="relative">
+                  <span
+                    className="absolute top-0 -left-[2.95rem] grid size-9 place-items-center rounded-full border-2 border-apricot-300 bg-paper font-display font-bold text-teal-700"
+                    aria-hidden="true"
+                  >
+                    {i + 1}
+                  </span>
+                  <h3 className="text-lg font-bold">{s.title}</h3>
+                  <p className="mt-1 max-w-prose text-ink-600">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Reveal>
       </section>
 
       {/* Safeguards */}
       <section aria-labelledby="safe-heading" className="container-page py-16 md:py-20">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <h2 id="safe-heading" className="text-2xl font-bold md:text-3xl">
-              Your records stay yours.
-            </h2>
-            <p className="mt-3 max-w-sm text-ink-600">
-              Health information is personal. MediCore is built so that a mistake in one screen can&apos;t expose it.
-            </p>
-            <Link href="/privacy" className="mt-4 inline-block font-semibold text-teal-600 hover:underline">
-              Read the privacy policy
-            </Link>
+        <Reveal>
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 id="safe-heading" className="text-2xl font-bold md:text-3xl">
+                Your records stay yours.
+              </h2>
+              <p className="mt-3 max-w-sm text-ink-600">
+                Health information is personal. MediCore is built so that a mistake in one screen can&apos;t expose it.
+              </p>
+              <Link href="/privacy" className="mt-4 inline-block font-semibold text-teal-600 hover:underline">
+                Read the privacy policy
+              </Link>
+            </div>
+            <ul className="grid gap-6 sm:grid-cols-3">
+              {safeguards.map((s) => (
+                <li key={s.title}>
+                  <s.icon className="size-6 text-pulse-700" aria-hidden="true" />
+                  <h3 className="mt-3 font-bold">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-ink-600">{s.body}</p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="grid gap-6 sm:grid-cols-3">
-            {safeguards.map((s) => (
-              <li key={s.title}>
-                <s.icon className="size-6 text-pulse-700" aria-hidden="true" />
-                <h3 className="mt-3 font-bold">{s.title}</h3>
-                <p className="mt-1.5 text-sm text-ink-600">{s.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </Reveal>
       </section>
 
       {/* Doctor CTA */}
       <section className="container-page pb-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-panel bg-teal-700 px-6 py-10 text-white md:flex-row md:items-center md:px-10">
-          <div>
-            <h2 className="text-2xl font-bold text-white">Are you a doctor in Islamabad or Rawalpindi?</h2>
-            <p className="mt-2 max-w-xl text-teal-50">
-              Apply with your licence and qualifications. Our team verifies every application before a profile goes
-              live.
-            </p>
+        <Reveal>
+          <div className="flex flex-col items-start justify-between gap-6 rounded-panel bg-teal-700 px-6 py-10 text-white md:flex-row md:items-center md:px-10">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Are you a doctor in Islamabad or Rawalpindi?</h2>
+              <p className="mt-2 max-w-xl text-teal-50">
+                Apply with your licence and qualifications. Our team verifies every application before a profile goes
+                live.
+              </p>
+            </div>
+            <Button asChild size="lg" className="bg-paper text-teal-700 hover:bg-apricot-100">
+              <Link href="/register/doctor">Apply to join</Link>
+            </Button>
           </div>
-          <Button asChild size="lg" className="bg-paper text-teal-700 hover:bg-apricot-100">
-            <Link href="/register/doctor">Apply to join</Link>
-          </Button>
-        </div>
+        </Reveal>
       </section>
     </>
   );

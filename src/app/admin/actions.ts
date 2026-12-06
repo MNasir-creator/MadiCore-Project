@@ -307,3 +307,86 @@ export async function removeStaffRole(input: unknown): Promise<ActionResult> {
   revalidatePath("/admin/settings");
   return { ok: true, message: "Role removed." };
 }
+
+// --- Purchase orders ----------------------------------------------------------------------
+export async function addToOrder(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({
+      medicineId: uuid,
+      quantity: z.coerce.number("Enter a quantity.").int("Whole units only.").positive("Enter a quantity above zero.").max(100000),
+    })
+    .safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  if (!(await requireRole("admin", "pharmacist"))) return DENIED;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pharmacy_add_to_order", {
+    p_medicine_id: parsed.data.medicineId,
+    p_quantity: parsed.data.quantity,
+  });
+  if (error) return { ok: false, error: friendlyDbError(error, "We couldn't add this to the order.") };
+  revalidatePath("/admin/inventory");
+  return { ok: true, message: `Added ${parsed.data.quantity} to the order.` };
+}
+
+export async function removeOrderItem(input: unknown): Promise<ActionResult> {
+  const parsed = z.object({ itemId: uuid }).safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  if (!(await requireRole("admin", "pharmacist"))) return DENIED;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pharmacy_remove_order_item", { p_item_id: parsed.data.itemId });
+  if (error) return { ok: false, error: friendlyDbError(error, "We couldn't remove this line.") };
+  revalidatePath("/admin/inventory");
+  return { ok: true };
+}
+
+export async function placeOrder(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({ orderId: uuid, supplierId: uuid.or(z.literal("")), notes: text(500) })
+    .safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  if (!parsed.data.supplierId) return { ok: false, error: "Choose a supplier." };
+  if (!(await requireRole("admin", "pharmacist"))) return DENIED;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pharmacy_place_order", {
+    p_order_id: parsed.data.orderId,
+    p_supplier_id: parsed.data.supplierId,
+    p_notes: parsed.data.notes || undefined,
+  });
+  if (error) return { ok: false, error: friendlyDbError(error, "We couldn't place this order.") };
+  revalidatePath("/admin/inventory");
+  return { ok: true, message: "Order placed. Receive each line here when the delivery arrives." };
+}
+
+export async function cancelOrder(input: unknown): Promise<ActionResult> {
+  const parsed = z.object({ orderId: uuid }).safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  if (!(await requireRole("admin", "pharmacist"))) return DENIED;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pharmacy_cancel_order", { p_order_id: parsed.data.orderId });
+  if (error) return { ok: false, error: friendlyDbError(error, "We couldn't cancel this order.") };
+  revalidatePath("/admin/inventory");
+  return { ok: true, message: "Order cancelled." };
+}
+
+export async function receiveOrderItem(input: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({
+      itemId: uuid,
+      batchNumber: text(40).min(1, "Enter the batch number."),
+      expiryDate: z.iso.date("Enter the expiry date."),
+      sellingPrice: z.coerce.number("Enter the price per unit.").min(0).max(1_000_000),
+    })
+    .safeParse(input);
+  if (!parsed.success) return invalid(parsed.error.issues);
+  if (!(await requireRole("admin", "pharmacist"))) return DENIED;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pharmacy_receive_order_item", {
+    p_item_id: parsed.data.itemId,
+    p_batch_number: parsed.data.batchNumber,
+    p_expiry: parsed.data.expiryDate,
+    p_selling_price: parsed.data.sellingPrice,
+  });
+  if (error) return { ok: false, error: friendlyDbError(error, "We couldn't receive this line.") };
+  revalidatePath("/admin/inventory");
+  return { ok: true, message: "Received into stock." };
+}

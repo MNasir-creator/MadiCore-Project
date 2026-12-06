@@ -15,7 +15,7 @@ export function DoctorCard({ doctor, today }: { doctor: DirectoryDoctor; today: 
   const inPerson = doctor.consultation_types.includes("in_person");
 
   return (
-    <li className="relative flex flex-col rounded-panel border border-line bg-paper p-5 shadow-panel transition-shadow focus-within:shadow-lift hover:shadow-lift">
+    <li className="relative flex lift-hover flex-col rounded-panel border border-line bg-paper p-5 shadow-panel focus-within:shadow-lift">
       <div className="flex items-start gap-4">
         <DoctorAvatar name={doctor.display_name} seed={doctor.slug} />
         <div className="min-w-0 flex-1">

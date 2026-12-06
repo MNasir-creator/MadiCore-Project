@@ -61,12 +61,12 @@ export function ConcernTiles({
         className,
       )}
     >
-      {CONCERNS.map((c) => {
+      {CONCERNS.map((c, i) => {
         const d = DISPLAY[c.slug];
         const Icon = d?.icon ?? HeartPulse;
         const on = active === c.slug;
         return (
-          <li key={c.slug}>
+          <li key={c.slug} className="stagger-item" style={{ "--i": i } as React.CSSProperties}>
             <Link
               href={href(c.slug)}
               aria-current={on ? "true" : undefined}
@@ -93,7 +93,7 @@ export function ConcernTiles({
           </li>
         );
       })}
-      <li>
+      <li className="stagger-item" style={{ "--i": CONCERNS.length } as React.CSSProperties}>
         <a
           href="tel:1122"
           className={cn(

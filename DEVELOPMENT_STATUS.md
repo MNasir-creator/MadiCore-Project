@@ -346,7 +346,27 @@ and message emails"). Email sending then works without code changes.
 
 Tests: `tests/security/guest-access.test.sql` 10/10; unit tests for guest and login validation.
 
-## Next: Phase 9 — Security hardening
+## Update — medicines, ordering, motion and header ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Starter medicine list | ✅ | 35 common medicines (generic names) with one batch each; quantities and prices are **sample figures** (manufacturer "Sample stock", suppliers marked "(demo)", ledger reference `SAMPLE-STOCK`). Seven start below their reorder level and two expire within a month so the alerts show |
+| Doctors pick medicines from the clinic list | ✅ | Suggestions while typing in the prescription form, with "available at the clinic pharmacy" or "not in stock" (doctors see availability only, never quantities or prices) |
+| Reordering | ✅ | *Reorder* on every medicine (suggested quantity), one draft order collects them, *Place order* with a supplier, then *Receive into stock* per line with batch and expiry; the order closes when everything has arrived. Audited |
+| Motion (animate skill) | ✅ | One-time scroll reveals on home sections, staggered problem tiles, menus that open from their button, status messages that fade in, a slight lift on doctor cards for mouse users, an underline on nav links. Reduced motion respected |
+| Header | ✅ | Emergency 1122 call button, *Book a visit* as the main action, nav underline for the current page, a fine heartbeat-orange line under the header |
+
+Tests: `tests/security/pharmacy-orders.test.sql` 17/17; browser check of the reorder → place → receive flow, reveals and menus.
+
+## Decision: security hardening phase skipped
+
+This is an MVP. The project owner chose to skip the planned security-hardening phase (MFA, CAPTCHA,
+rate limiting, CSP). Row-level security, role checks, audit logging and the existing security
+headers remain in place.
+
+## Next: Phase 10 — Final checks
+
+Live-site walkthrough of every role, documentation tidy-up, and a short project report.
 
 Content Security Policy, two-step sign-in (MFA) for staff and doctors, rate limiting on sign-in and
 forms, session and password policies, dependency and advisor review.
