@@ -20,7 +20,7 @@ export function FormAlert({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("flex gap-2.5 rounded-control border px-4 py-3 text-sm", box, className)}
+      className={cn("flex alert-in gap-2.5 rounded-control border px-4 py-3 text-sm", box, className)}
     >
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div>{children}</div>

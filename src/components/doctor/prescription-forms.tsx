@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,21 @@ export function PrescriptionHeaderForm({ defaults }: { defaults: PrescriptionHea
 
 const ROUTES = ["Oral", "Topical", "Inhaled", "Nasal", "Eye drops", "Ear drops", "Injection", "Rectal", "Sublingual"];
 
-export function PrescriptionItemForm({ prescriptionId }: { prescriptionId: string }) {
+export interface CatalogueMedicine {
+  name: string;
+  generic_name: string | null;
+  category: string | null;
+  in_stock: boolean;
+}
+
+export function PrescriptionItemForm({
+  prescriptionId,
+  catalogue = [],
+}: {
+  prescriptionId: string;
+  /** the clinic's medicine list: suggestions while typing, plus pharmacy availability */
+  catalogue?: CatalogueMedicine[];
+}) {
   const empty: PrescriptionItemInput = {
     prescriptionId,
     medicineName: "",
@@ -81,6 +95,7 @@ export function PrescriptionItemForm({ prescriptionId }: { prescriptionId: strin
     setError,
     getValues,
     reset,
+    control,
     formState: { errors: e },
   } = useForm<PrescriptionItemInput, unknown, PrescriptionItemOutput>({
     resolver: zodResolver(prescriptionItemSchema),
@@ -88,6 +103,8 @@ export function PrescriptionItemForm({ prescriptionId }: { prescriptionId: strin
   });
   const { pending, formError, run } = useServerActionForm(setError);
   const hydrated = useHydrated();
+  const typed = (useWatch({ control, name: "medicineName" }) ?? "").trim().toLowerCase();
+  const match = typed ? catalogue.find((m) => m.name.toLowerCase() === typed) : undefined;
 
   return (
     <form
@@ -106,15 +123,39 @@ export function PrescriptionItemForm({ prescriptionId }: { prescriptionId: strin
         id="medicineName"
         label="Medicine"
         error={e.medicineName?.message}
-        hint="Generic name and strength, e.g. Amoxicillin 500 mg"
+        hint={
+          catalogue.length
+            ? "Start typing to pick from the clinic's list, or write any medicine with its strength."
+            : "Generic name and strength, e.g. Amoxicillin 500 mg"
+        }
         className="sm:col-span-2"
       >
         <Input
           {...fieldAria("medicineName", e.medicineName?.message, "x")}
           autoComplete="off"
+          list={catalogue.length ? "clinic-medicines" : undefined}
           {...register("medicineName")}
         />
       </Field>
+      {catalogue.length ? (
+        <datalist id="clinic-medicines">
+          {catalogue.map((m) => (
+            <option key={m.name} value={m.name}>
+              {m.in_stock ? "In clinic pharmacy" : "Not in stock at the clinic"}
+            </option>
+          ))}
+        </datalist>
+      ) : null}
+      {match ? (
+        <p
+          className={`-mt-2 text-sm font-semibold sm:col-span-2 ${match.in_stock ? "text-pulse-700" : "text-apricot-700"}`}
+          aria-live="polite"
+        >
+          {match.in_stock
+            ? "Available at the clinic pharmacy."
+            : "Not in stock at the clinic pharmacy right now. The patient may need to buy it elsewhere."}
+        </p>
+      ) : null}
       <Field id="dosage" label="Dose" error={e.dosage?.message}>
         <Input {...fieldAria("dosage", e.dosage?.message)} placeholder="1 capsule" {...register("dosage")} />
       </Field>

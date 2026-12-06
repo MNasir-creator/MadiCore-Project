@@ -79,7 +79,7 @@ export function PortalMobileMenu({
       {open ? (
         <div
           id="portal-nav"
-          className="absolute inset-x-0 top-16 border-b border-line bg-apricot-50 px-4 py-3 shadow-panel"
+          className="absolute inset-x-0 top-16 menu-pop border-b border-line bg-apricot-50 px-4 py-3 shadow-panel"
         >
           <PortalNav role={role} pathname={pathname} allowed={allowed} />
           {account ? <div className="mt-3 border-t border-line pt-3">{account}</div> : null}

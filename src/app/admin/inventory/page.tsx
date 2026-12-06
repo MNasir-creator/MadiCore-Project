@@ -12,8 +12,20 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 import { requireAdminSection } from "@/lib/auth/staff";
 import { formatClinicDate, formatClinicDateTime, formatPKR } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { getInventory } from "@/services/admin/operations";
-import { addMedicine, addSupplier, adjustStock, dispenseStock, receiveStock, writeOffExpired } from "../actions";
+import { getInventory, getPurchaseOrders } from "@/services/admin/operations";
+import {
+  addMedicine,
+  addSupplier,
+  addToOrder,
+  adjustStock,
+  cancelOrder,
+  dispenseStock,
+  placeOrder,
+  receiveOrderItem,
+  receiveStock,
+  removeOrderItem,
+  writeOffExpired,
+} from "../actions";
 
 export const metadata: Metadata = { title: "Inventory" };
 
@@ -44,7 +56,13 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<"/a
   await requireAdminSection("inventory");
   const sp = await searchParams;
   const view = VIEWS.find((v) => v.value === first(sp.view))?.value ?? "all";
-  const { medicines, suppliers, transactions, today } = await getInventory();
+  const [{ medicines, suppliers, transactions, today }, orders] = await Promise.all([
+    getInventory(),
+    getPurchaseOrders(),
+  ]);
+  const draft = orders.find((o) => o.status === "draft");
+  const open = orders.filter((o) => o.status === "ordered");
+  const onOrder = new Set([...(draft?.items ?? []), ...open.flatMap((o) => o.items)].map((i) => i.medicine_id));
   const shown = medicines.filter((m) =>
     view === "low" ? m.low : view === "expiry" ? m.expiringSoon || m.expiredStock : true,
   );
@@ -105,6 +123,29 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<"/a
                       </span>
                     </div>
                   </div>
+                  <ActionForm
+                    action={addToOrder}
+                    payload={{ medicineId: m.id }}
+                    submitLabel={onOrder.has(m.id) ? "Add more to order" : "Reorder"}
+                    variant={m.low ? "primary" : "outline"}
+                    pendingLabel="Adding…"
+                    resetOnSuccess={false}
+                    className="mt-3 max-w-xs"
+                  >
+                    <div className="grid gap-1">
+                      <Label htmlFor={`ro-${m.id}`}>Units</Label>
+                      <Input
+                        id={`ro-${m.id}`}
+                        name="quantity"
+                        type="number"
+                        min={1}
+                        step="1"
+                        defaultValue={Math.max(m.reorder_level * 2 - m.inDate, m.reorder_level)}
+                        className="h-9"
+                      />
+                    </div>
+                  </ActionForm>
+                  {onOrder.has(m.id) ? <p className="mt-1 text-xs font-semibold text-teal-700">On order</p> : null}
                   {m.batches.length ? (
                     <details className="mt-3 text-sm">
                       <summary className="cursor-pointer font-semibold text-teal-700">
@@ -210,6 +251,133 @@ export default async function AdminInventoryPage({ searchParams }: PageProps<"/a
         </section>
 
         <aside className="grid content-start gap-5">
+          <Panel tone="apricot">
+            <PanelHeader
+              title="Orders"
+              description="Tap Reorder on any medicine to add it here, then place the order with a supplier."
+            />
+            {!draft && open.length === 0 ? <p className="text-sm text-ink-600">Nothing on order.</p> : null}
+            {draft ? (
+              <div className="grid gap-3 rounded-control bg-paper p-3">
+                <p className="font-semibold">
+                  New order{" "}
+                  <span className="font-normal text-ink-600">({draft.items.length} medicines, not sent yet)</span>
+                </p>
+                <ul className="grid gap-1.5 text-sm">
+                  {draft.items.map((i) => (
+                    <li key={i.id} className="flex items-center justify-between gap-2">
+                      <span>
+                        {i.medicine} <span className="text-ink-600">× {i.quantity}</span>
+                      </span>
+                      <ActionButton
+                        action={removeOrderItem}
+                        payload={{ itemId: i.id }}
+                        variant="ghost"
+                        pendingLabel="…"
+                      >
+                        Remove
+                      </ActionButton>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-sm">
+                  Estimated cost:{" "}
+                  <span className="font-semibold">
+                    {formatPKR(draft.items.reduce((s, i) => s + i.quantity * Number(i.unit_cost), 0))}
+                  </span>
+                </p>
+                <ActionForm
+                  action={placeOrder}
+                  payload={{ orderId: draft.id }}
+                  submitLabel="Place order"
+                  pendingLabel="Placing…"
+                >
+                  <F id="po-sup" label="Supplier">
+                    <NativeSelect id="po-sup" name="supplierId" defaultValue="">
+                      <option value="">Choose a supplier</option>
+                      {suppliers.map((sp) => (
+                        <option key={sp.id} value={sp.id}>
+                          {sp.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </F>
+                  <F id="po-notes" label="Note for the supplier (optional)">
+                    <Input id="po-notes" name="notes" maxLength={500} />
+                  </F>
+                </ActionForm>
+                <ActionButton
+                  action={cancelOrder}
+                  payload={{ orderId: draft.id }}
+                  variant="ghost"
+                  confirm="Discard this draft order?"
+                >
+                  Discard draft
+                </ActionButton>
+              </div>
+            ) : null}
+            {open.map((o) => (
+              <div key={o.id} className="mt-3 grid gap-2 rounded-control bg-paper p-3">
+                <p className="font-semibold">
+                  {o.order_number}{" "}
+                  <span className="font-normal text-ink-600">
+                    to {o.supplier ?? "supplier"}, placed {o.ordered_at ? formatClinicDate(o.ordered_at) : ""}
+                  </span>
+                </p>
+                <ul className="grid gap-3 text-sm">
+                  {o.items.map((i) => (
+                    <li key={i.id} className="border-t border-line pt-2">
+                      <p>
+                        {i.medicine} <span className="text-ink-600">× {i.quantity}</span>
+                        {i.received_quantity >= i.quantity ? (
+                          <Badge tone="success" className="ml-2">
+                            Received
+                          </Badge>
+                        ) : null}
+                      </p>
+                      {i.received_quantity < i.quantity ? (
+                        <ActionForm
+                          action={receiveOrderItem}
+                          payload={{ itemId: i.id }}
+                          submitLabel="Receive into stock"
+                          variant="outline"
+                          className="mt-2"
+                        >
+                          <div className="grid grid-cols-3 gap-2">
+                            <F id={`rb-${i.id}`} label="Batch">
+                              <Input id={`rb-${i.id}`} name="batchNumber" maxLength={40} className="h-9" />
+                            </F>
+                            <F id={`re-${i.id}`} label="Expiry">
+                              <Input id={`re-${i.id}`} name="expiryDate" type="date" min={today} className="h-9" />
+                            </F>
+                            <F id={`rp-${i.id}`} label="Price (Rs)">
+                              <Input
+                                id={`rp-${i.id}`}
+                                name="sellingPrice"
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                className="h-9"
+                              />
+                            </F>
+                          </div>
+                        </ActionForm>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                <ActionButton
+                  action={cancelOrder}
+                  payload={{ orderId: o.id }}
+                  variant="ghost"
+                  confirm={`Cancel ${o.order_number}?`}
+                >
+                  Cancel order
+                </ActionButton>
+              </div>
+            ))}
+          </Panel>
+
           <Panel>
             <PanelHeader title="Dispense" description="Earliest expiry first; expired stock is never used." />
             {medicines.length ? (

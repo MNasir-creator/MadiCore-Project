@@ -1686,6 +1686,118 @@ export type Database = {
         };
         Relationships: [];
       };
+      purchase_order_items: {
+        Row: {
+          id: string;
+          medicine_id: string;
+          order_id: string;
+          quantity: number;
+          received_batch_id: string | null;
+          received_quantity: number;
+          unit_cost: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          medicine_id: string;
+          order_id: string;
+          quantity: number;
+          received_batch_id?: string | null;
+          received_quantity?: number;
+          unit_cost?: number;
+        };
+        Update: {
+          id?: string;
+          medicine_id?: string;
+          order_id?: string;
+          quantity?: number;
+          received_batch_id?: string | null;
+          received_quantity?: number;
+          unit_cost?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_items_medicine_id_fkey";
+            columns: ["medicine_id"];
+            isOneToOne: false;
+            referencedRelation: "medicines";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "purchase_order_items_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "purchase_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "purchase_order_items_received_batch_id_fkey";
+            columns: ["received_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "inventory_batches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "purchase_order_items_received_batch_id_fkey";
+            columns: ["received_batch_id"];
+            isOneToOne: false;
+            referencedRelation: "inventory_stock";
+            referencedColumns: ["batch_id"];
+          },
+        ];
+      };
+      purchase_orders: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          notes: string | null;
+          order_number: string;
+          ordered_at: string | null;
+          received_at: string | null;
+          status: string;
+          supplier_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          notes?: string | null;
+          order_number?: string;
+          ordered_at?: string | null;
+          received_at?: string | null;
+          status?: string;
+          supplier_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          notes?: string | null;
+          order_number?: string;
+          ordered_at?: string | null;
+          received_at?: string | null;
+          status?: string;
+          supplier_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "purchase_orders_supplier_id_fkey";
+            columns: ["supplier_id"];
+            isOneToOne: false;
+            referencedRelation: "suppliers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       specializations: {
         Row: {
           created_at: string;
@@ -1960,6 +2072,16 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
       };
+      medicine_catalogue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          category: string;
+          generic_name: string;
+          id: string;
+          in_stock: boolean;
+          name: string;
+        }[];
+      };
       outbox_claim: {
         Args: {
           p_channels: Database["public"]["Enums"]["notification_channel"][];
@@ -1982,9 +2104,34 @@ export type Database = {
         Args: { p_error?: string; p_id: string; p_ok: boolean };
         Returns: undefined;
       };
+      pharmacy_add_to_order: {
+        Args: {
+          p_medicine_id: string;
+          p_quantity: number;
+          p_unit_cost?: number;
+        };
+        Returns: string;
+      };
+      pharmacy_cancel_order: {
+        Args: { p_order_id: string };
+        Returns: undefined;
+      };
       pharmacy_dispense: {
         Args: { p_medicine_id: string; p_quantity: number; p_reference: string };
         Returns: number;
+      };
+      pharmacy_place_order: {
+        Args: { p_notes?: string; p_order_id: string; p_supplier_id: string };
+        Returns: undefined;
+      };
+      pharmacy_receive_order_item: {
+        Args: {
+          p_batch_number: string;
+          p_expiry: string;
+          p_item_id: string;
+          p_selling_price: number;
+        };
+        Returns: string;
       };
       pharmacy_receive_stock: {
         Args: {
@@ -1998,6 +2145,10 @@ export type Database = {
           p_supplier_id: string;
         };
         Returns: string;
+      };
+      pharmacy_remove_order_item: {
+        Args: { p_item_id: string };
+        Returns: undefined;
       };
       pharmacy_write_off_expired: {
         Args: { p_batch_id: string };
