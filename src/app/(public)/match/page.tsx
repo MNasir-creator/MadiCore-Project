@@ -5,18 +5,18 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Info, Scale, SearchX, ShieldCheck, Sparkles } from "lucide-react";
 import { MatchCard } from "@/components/doctors/match-card";
+import { ConcernTiles } from "@/components/shared/concern-tiles";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DemoNotice, EmergencyNotice } from "@/components/shared/notices";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CONCERNS, concernBySlug } from "@/lib/catalog/concerns";
+import { concernBySlug } from "@/lib/catalog/concerns";
 import { SPECIALIZATIONS, specializationBySlug } from "@/lib/catalog/specializations";
 import { clinicToday } from "@/lib/format";
 import { matchConcerns, suggestSpecialties } from "@/lib/matching/concern-match";
 import { detectEmergency } from "@/lib/matching/emergency";
 import { FACTORS, FACTOR_LABELS } from "@/lib/matching/score";
-import { cn } from "@/lib/utils";
 import { getMatchingWeights, recommendDoctors } from "@/services/matching/recommend";
 
 export const metadata: Metadata = {
@@ -46,6 +46,7 @@ export default function MatchPage({ searchParams }: PageProps<"/match">) {
             one is recommended.
           </p>
           <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-panel bg-paper/70" />}>
+            <ProblemPicker searchParams={searchParams} />
             <MatchForm searchParams={searchParams} />
           </Suspense>
         </div>
@@ -56,6 +57,31 @@ export default function MatchPage({ searchParams }: PageProps<"/match">) {
         </Suspense>
       </div>
     </>
+  );
+}
+
+async function ProblemPicker({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
+  const active = first(sp.concern);
+  const keep = new URLSearchParams(
+    ["mode", "city", "lang", "fee"].flatMap((k) => (first(sp[k]) ? [[k, first(sp[k])]] : [])),
+  );
+  return (
+    <section aria-labelledby="pick-heading" className="mt-8">
+      <h2 id="pick-heading" className="text-lg font-bold">
+        Tap what&apos;s bothering you
+      </h2>
+      <p className="mt-1 mb-4 text-sm text-ink-600">Or describe it in your own words in the form below.</p>
+      <ConcernTiles
+        active={active}
+        size={active ? "sm" : "md"}
+        href={(slug) => {
+          const q = new URLSearchParams(keep);
+          q.set("concern", slug);
+          return `/match?${q}`;
+        }}
+      />
+    </section>
   );
 }
 
@@ -319,21 +345,6 @@ async function HowItWorks() {
             </li>
           ))}
         </ol>
-        <h2 className="mt-10 text-lg font-bold">Start with a common concern</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {CONCERNS.map((c) => (
-            <li key={c.slug}>
-              <Link
-                href={`/match?concern=${c.slug}`}
-                className={cn(
-                  "inline-flex rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm font-semibold text-ink-700 transition-colors hover:border-sun-500 hover:text-sun-700",
-                )}
-              >
-                {c.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
       <aside className="grid content-start gap-4">
         <WeightsPanel weights={weights} />
