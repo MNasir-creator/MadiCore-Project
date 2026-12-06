@@ -4,7 +4,8 @@
 Islamabad and Rawalpindi, with separate patient, doctor and administrator portals.
 Academic ICT project built with Next.js, TypeScript, Tailwind CSS and Supabase.
 
-> Current state: **MVP feature-complete** (patients, doctors, admin, pharmacy ordering, matching, messaging, guest booking). Final checks next. Live at
+> Current state: **MVP complete.** Live at https://madicoreproject.vercel.app. Read the
+> [project report](./docs/PROJECT_REPORT.md) for features, design decisions, testing and a demo script. Live at
 > https://madicoreproject.vercel.app with real accounts, role-protected portals and a fully
 > RLS-secured database. See [`DEVELOPMENT_STATUS.md`](./DEVELOPMENT_STATUS.md).
 
@@ -16,9 +17,9 @@ Academic ICT project built with Next.js, TypeScript, Tailwind CSS and Supabase.
 | Language | TypeScript (strict) |
 | UI | Tailwind CSS v4, shadcn-style components (`cva` + Radix), Lucide icons |
 | Forms | React Hook Form + Zod v4 |
-| Charts | Recharts (Phase 8) |
+| Charts | Recharts |
 | Backend | Supabase: Postgres + RLS, Auth, Storage, Realtime (Phase 2+) |
-| Tests | Vitest (unit); Playwright and Supabase local DB tests from Phase 2 |
+| Tests | Vitest (unit), SQL security suites, Playwright browser tests (local and live) |
 | Hosting | Vercel |
 
 ## Getting started
@@ -80,7 +81,7 @@ docs/                architecture, schema, design system
 - [Architecture overview, ER diagram, roadmap, environment variables](./docs/ARCHITECTURE.md)
 - [Database schema](./docs/DATABASE_SCHEMA.md) and [Supabase and Vercel setup](./docs/SUPABASE_SETUP.md)
 - [Design system](./docs/DESIGN_SYSTEM.md) and the [pulse algorithm philosophy](./docs/design/pulse-philosophy.md)
-- [Development status](./DEVELOPMENT_STATUS.md) and [seed report](./docs/SEED_REPORT.md)
+- [Project report](./docs/PROJECT_REPORT.md), [development status](./DEVELOPMENT_STATUS.md) and [seed report](./docs/SEED_REPORT.md)
 
 ## Important notices
 

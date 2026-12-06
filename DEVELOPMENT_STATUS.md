@@ -2,7 +2,7 @@
 
 Legend: ✅ implemented and tested · 🟡 simulated or interface only · ⏳ pending
 
-_Last updated: 2026-12-06 — end of Phase 8._
+_Last updated: 2026-12-06 — MVP complete (Phase 10)._
 
 ## Phase 1 — Foundation ✅
 
@@ -364,9 +364,18 @@ This is an MVP. The project owner chose to skip the planned security-hardening p
 rate limiting, CSP). Row-level security, role checks, audit logging and the existing security
 headers remain in place.
 
-## Next: Phase 10 — Final checks
+## Phase 10 — Final checks ✅
 
-Live-site walkthrough of every role, documentation tidy-up, and a short project report.
+| Check | Result |
+|---|---|
+| Production deployment | Latest `main` live on Vercel (status Ready) |
+| Public pages on the live site (`tests/e2e/live-smoke.cjs`) | **26/26**: every page 200, 404 for unknown pages, hero search, problem tiles, trained-in filter, guest booking offer, sign-in redirects, delivery endpoint locked, security headers, mobile menu, no browser errors |
+| Signed-in screens on the live site (`tests/e2e/live-portals.cjs`) | **13/13**: guest booking with create-login banner; all 8 patient, 8 doctor and 9 admin screens; doctor hours; admin medicines and stock figures; no browser errors |
+| Vercel runtime errors | None since 5 Dec (the one earlier `/find-doctor` error was fixed in Phase 4) |
+| Supabase security advisor | Only expected notices: role-checked functions, guest (anonymous) accounts, and leaked-password protection (paid plan only) |
+| Test data | All test accounts, guest bookings and test orders removed from the live database |
+| Documentation | [`docs/PROJECT_REPORT.md`](./docs/PROJECT_REPORT.md) — summary, design decisions, testing, limitations and a 10-minute demo script |
 
-Content Security Policy, two-step sign-in (MFA) for staff and doctors, rate limiting on sign-in and
-forms, session and password policies, dependency and advisor review.
+### Totals
+
+121 unit tests · 252 database security checks (8 suites) · 117 browser checks (5 suites) · 39 live-site checks.
