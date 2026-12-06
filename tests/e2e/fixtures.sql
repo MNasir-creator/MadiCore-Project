@@ -45,6 +45,9 @@ $$;
 --   and status = 'confirmed';
 
 -- ===== CLEANUP =====
+-- Guest (anonymous) test bookings from live-portals.cjs are named 'Live Guest …': include
+--   select p.id from public.profiles p join auth.users u on u.id = p.id where u.is_anonymous and p.full_name like 'Live Guest%'
+-- alongside the @medicore.test accounts in every step below.
 -- Chat files first (storage), then conversations:
 -- begin;
 -- set local storage.allow_delete_query = 'true';
