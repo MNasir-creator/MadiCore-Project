@@ -313,7 +313,11 @@ export async function addToOrder(input: unknown): Promise<ActionResult> {
   const parsed = z
     .object({
       medicineId: uuid,
-      quantity: z.coerce.number("Enter a quantity.").int("Whole units only.").positive("Enter a quantity above zero.").max(100000),
+      quantity: z.coerce
+        .number("Enter a quantity.")
+        .int("Whole units only.")
+        .positive("Enter a quantity above zero.")
+        .max(100000),
     })
     .safeParse(input);
   if (!parsed.success) return invalid(parsed.error.issues);
@@ -340,9 +344,7 @@ export async function removeOrderItem(input: unknown): Promise<ActionResult> {
 }
 
 export async function placeOrder(input: unknown): Promise<ActionResult> {
-  const parsed = z
-    .object({ orderId: uuid, supplierId: uuid.or(z.literal("")), notes: text(500) })
-    .safeParse(input);
+  const parsed = z.object({ orderId: uuid, supplierId: uuid.or(z.literal("")), notes: text(500) }).safeParse(input);
   if (!parsed.success) return invalid(parsed.error.issues);
   if (!parsed.data.supplierId) return { ok: false, error: "Choose a supplier." };
   if (!(await requireRole("admin", "pharmacist"))) return DENIED;
