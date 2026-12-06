@@ -341,6 +341,8 @@ and message emails"). Email sending then works without code changes.
 | Home hero | ✅ | Live strip (doctors seeing patients today or tomorrow, doctors offering online visits, booking without an account) and a clear emergency line with a tap-to-call 1122 |
 | Booking panel | ✅ | Choose the time first, then who it's for; times no longer wrap |
 | Charts | ✅ | No grow animation |
+| Hero, second pass | ✅ | Smaller headline and text, a "What's bothering you?" search right in the hero, one staggered entrance on load (motion rules from `.claude/skills/animate`: transform/opacity only, strong ease-out, 60 ms steps, reduced motion respected), press feedback on buttons |
+| Problem tiles | ✅ | 14 tappable problems with icons and everyday examples, plus an emergency tile that calls 1122; on the home page and on *Get matched* (compact once one is chosen, and it keeps visit type, city, language and fee) |
 
 Tests: `tests/security/guest-access.test.sql` 10/10; unit tests for guest and login validation.
 

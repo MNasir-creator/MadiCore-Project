@@ -6,6 +6,7 @@ import {
   KeyRound,
   LayoutDashboard,
   ScrollText,
+  Search,
   Siren,
   Stethoscope,
   UserRound,
@@ -15,7 +16,9 @@ import { Suspense } from "react";
 import { PulseBackdrop } from "@/components/brand/pulse-backdrop";
 import { getAvailabilitySummary } from "@/services/doctors/directory";
 import { Button } from "@/components/ui/button";
-import { ConcernSearch } from "@/components/shared/concern-search";
+import { ConcernTiles } from "@/components/shared/concern-tiles";
+import { Input } from "@/components/ui/input";
+import Form from "next/form";
 
 const audiences = [
   {
@@ -88,9 +91,7 @@ async function TodayStrip() {
         </span>
         <div>
           <dt className="text-sm text-ink-600">Seeing patients {soon.when}</dt>
-          <dd className="font-display text-xl font-bold text-ink-900">
-            {soon.n} doctors
-          </dd>
+          <dd className="font-display text-xl font-bold text-ink-900">{soon.n} doctors</dd>
         </div>
       </div>
       <div className="flex items-center gap-3 border-t border-sun-100 px-5 py-4 sm:border-t-0 sm:border-l">
@@ -128,27 +129,60 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-x-0 top-[8%] -z-5 mx-auto h-[62%] max-w-4xl bg-[radial-gradient(ellipse_closest-side,rgb(255_255_255/0.88),rgb(255_255_255/0.6)_55%,transparent)]"
         />
 
-        <div className="container-page flex min-h-[40rem] flex-col items-center pt-16 pb-10 text-center md:min-h-[46rem] md:pt-24">
-          <p className="inline-flex items-center gap-2 rounded-full border border-sun-100 bg-paper/80 px-3.5 py-1.5 text-sm font-semibold text-sun-700 shadow-panel backdrop-blur-md">
+        <div className="container-page flex min-h-[36rem] flex-col items-center pt-14 pb-10 text-center md:min-h-[42rem] md:pt-20">
+          <p
+            className="inline-flex hero-enter items-center gap-2 rounded-full border border-sun-100 bg-paper/80 px-3.5 py-1.5 text-sm font-semibold text-sun-700 shadow-panel backdrop-blur-md"
+            style={{ "--enter-delay": "0ms" } as React.CSSProperties}
+          >
             <HeartPulse className="size-4 text-sun-500" aria-hidden="true" /> Serving Islamabad and Rawalpindi
           </p>
-          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold text-balance md:text-6xl md:leading-[1.05]">
+          <h1
+            className="mt-5 max-w-3xl hero-enter text-[1.9rem] leading-[1.1] font-extrabold text-balance sm:text-[2.5rem] md:text-[3rem]"
+            style={{ "--enter-delay": "60ms" } as React.CSSProperties}
+          >
             Your clinic, connected from first symptom to follow-up.
           </h1>
-          <p className="mt-6 max-w-2xl text-lg text-pretty text-ink-600 md:text-xl">
-            Find the right specialist and book a visit in the clinic or online. No account needed to book: just your
-            name and mobile number.
+          <p
+            className="mt-4 max-w-xl hero-enter text-base text-pretty text-ink-600 md:text-lg"
+            style={{ "--enter-delay": "120ms" } as React.CSSProperties}
+          >
+            Tell us what&apos;s wrong and book the right specialist, in the clinic or online. No account needed.
           </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="shadow-lift">
-              <Link href="/find-doctor">Find a doctor</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="bg-paper/85 backdrop-blur-md">
-              <Link href="/match">Help me choose</Link>
-            </Button>
-          </div>
 
-          <div className="mt-auto grid w-full max-w-3xl gap-3 pt-10">
+          <Form
+            action="/match"
+            className="mt-7 flex w-full max-w-xl hero-enter flex-col gap-2 rounded-panel border border-line bg-paper/90 p-2 shadow-lift backdrop-blur-md sm:flex-row"
+            style={{ "--enter-delay": "180ms" } as React.CSSProperties}
+          >
+            <label htmlFor="hero-q" className="sr-only">
+              What&apos;s bothering you?
+            </label>
+            <Input
+              id="hero-q"
+              name="q"
+              autoComplete="off"
+              maxLength={300}
+              placeholder="What's bothering you? e.g. knee pain"
+              className="h-12 border-transparent bg-transparent shadow-none focus-visible:border-teal-600 sm:flex-1"
+            />
+            <Button type="submit" size="lg" className="h-12">
+              <Search aria-hidden="true" /> Find my doctor
+            </Button>
+          </Form>
+          <p
+            className="mt-3 hero-enter text-sm text-ink-600"
+            style={{ "--enter-delay": "220ms" } as React.CSSProperties}
+          >
+            or{" "}
+            <Link href="/find-doctor" className="font-semibold text-teal-700 hover:underline">
+              browse all doctors
+            </Link>
+          </p>
+
+          <div
+            className="mt-auto grid w-full max-w-3xl hero-enter gap-3 pt-10"
+            style={{ "--enter-delay": "280ms" } as React.CSSProperties}
+          >
             <Suspense fallback={<div className="h-[4.5rem] rounded-panel border border-sun-100 bg-paper/70" />}>
               <TodayStrip />
             </Suspense>
@@ -169,19 +203,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Concern search */}
+      {/* Problem tiles */}
       <section aria-labelledby="concern-heading" className="border-y border-apricot-200 bg-apricot-100">
-        <div className="container-page grid gap-6 py-12 md:py-14 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-          <div>
-            <h2 id="concern-heading" className="text-2xl font-bold md:text-3xl">
-              What health concern would you like help with?
-            </h2>
-            <p className="mt-3 max-w-md text-ink-600">
-              We point you to the kind of doctor who usually treats it. This isn&apos;t a diagnosis, and it isn&apos;t
-              for emergencies.
-            </p>
+        <div className="container-page py-12 md:py-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="concern-heading" className="text-2xl font-bold md:text-3xl">
+                What&apos;s bothering you?
+              </h2>
+              <p className="mt-2 max-w-xl text-ink-600">
+                Tap the closest match and we&apos;ll show the doctors who usually treat it. This isn&apos;t a diagnosis.
+              </p>
+            </div>
+            <Link href="/match" className="text-sm font-semibold text-teal-700 hover:underline">
+              Describe it in your own words
+            </Link>
           </div>
-          <ConcernSearch action="/match" submitLabel="Match me" />
+          <ConcernTiles />
         </div>
       </section>
 
