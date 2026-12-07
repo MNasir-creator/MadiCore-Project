@@ -50,3 +50,6 @@ supabase/.branches/
 # playwright
 /test-results/
 /playwright-report/
+
+# Downloadable code bundle (generated)
+MediCore-Project-Code.zip
