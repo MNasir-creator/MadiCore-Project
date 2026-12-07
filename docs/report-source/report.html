@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MediCore — Project Report</title>
+<style>
+@font-face{font-family:"Schibsted";src:url("../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:400 900}
+@font-face{font-family:"Atkinson";src:url("../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");font-weight:200 800}
+:root{--ink:#17302f;--ink2:#33504e;--muted:#4e6463;--line:#eadfd4;--apricot50:#fff8f1;--apricot200:#fbe2cc;--sun100:#ffe4d1;--sun500:#f97a2b;--sun600:#e8631a;--sun700:#b44a0f;--coral:#b4402f}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Atkinson",sans-serif;color:var(--ink);font-size:9.1pt;line-height:1.45}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;padding:0 18mm 16mm;page-break-after:always}
+.page:last-child{page-break-after:auto}
+h1,h2,h3{font-family:"Schibsted",sans-serif;letter-spacing:-0.015em}
+header{margin:0 -18mm 0;padding:10mm 18mm 5mm;background:linear-gradient(to bottom,#fff,var(--apricot50));border-bottom:2px solid var(--sun500)}
+.brand{display:flex;align-items:center;gap:2.5mm}
+.mark{width:8mm;height:8mm;border-radius:2.2mm;background:var(--sun600);display:grid;place-items:center}
+.brand b{font-family:"Schibsted";font-size:12pt}
+.brand span{font-size:8pt;color:var(--sun700);font-weight:700;margin-left:1mm}
+h1{font-size:19pt;font-weight:800;margin-top:4mm;line-height:1.15}
+.sub{color:var(--ink2);margin-top:1.2mm;font-size:9.8pt}
+.meta{margin-top:2mm;font-size:8.2pt;color:var(--muted)}
+.meta b{color:var(--sun700)}
+h2{font-size:11.5pt;font-weight:800;margin:3.8mm 0 1.2mm;display:flex;align-items:baseline;gap:2mm}
+h2 i{font-style:normal;color:var(--sun600);font-size:10pt}
+h3{font-size:9.6pt;font-weight:700;margin:1.6mm 0 .4mm}
+p{margin-bottom:1.3mm;text-align:justify;hyphens:auto}
+ul{padding-left:4.5mm;margin-bottom:1.6mm}
+li{margin:.4mm 0}
+li::marker{color:var(--sun600)}
+b.k{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:8.7pt;margin:1mm 0 2mm}
+th{text-align:left;font-family:"Schibsted";color:var(--sun700);padding:1.2mm 2mm;border-bottom:1.5px solid var(--sun500)}
+td{padding:1.1mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+.note{border-left:1mm solid var(--sun500);background:var(--apricot50);padding:2mm 3.5mm;margin:2mm 0;font-size:9pt}
+.emerg{color:var(--coral);font-weight:700}
+.foot{position:absolute;left:18mm;right:18mm;bottom:7mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--muted);border-top:1px solid var(--line);padding-top:2mm}
+.two{columns:2;column-gap:7mm}
+.two h3:first-child{margin-top:0}
+</style></head><body>
+
+<section class="page">
+<header>
+  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M2 12h4l2-4 3 9 3-12 2 7h6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>MediCore</b><span>Healthcare, connected</span></div>
+  <h1>MediCore: Project Report</h1>
+  <p class="sub">A healthcare management web platform for a community clinic in Islamabad and Rawalpindi.</p>
+  <div class="meta">ICT project · December 2026 · Live at <b>madicoreproject.vercel.app</b> · Status: <b>MVP complete</b></div>
+</header>
+
+<h2><i>1</i>Introduction</h2>
+<p>MediCore is a web application that brings the everyday work of a small community clinic into one place. It has three separate portals: one for patients, one for doctors and one for the clinic team (administrator, reception and pharmacist). Each person signs in and sees only the information that belongs to their role. The system covers the full journey of a visit, from a patient describing a health problem, to choosing and booking a suitable doctor, to the consultation, prescription, bill and follow-up messages.</p>
+<p>The project was built as a minimum viable product (MVP). The goal was to show that a complete, working clinic system can be built with modern free tools, while treating patient privacy and honesty about data as first-class requirements.</p>
+
+<h2><i>2</i>The problem</h2>
+<p>Many community clinics still run on phone calls, paper registers and the memory of the staff. This causes several everyday problems. Patients often do not know which specialist they should see, or when a doctor is free, so they call repeatedly or travel to the clinic just to ask. Doctors have no clear record of earlier visits and end up asking for the same history again. The front desk cannot easily see which bills are paid and which are still outstanding. The pharmacy usually finds out that a medicine has run out only when a patient asks for it, and expired stock can stay on the shelf unnoticed.</p>
+<p>In an emergency, people also do not have time to create accounts or fill in long forms. Any solution therefore has to be quick for patients to use, while still keeping medical information private.</p>
+
+<h2><i>3</i>The solution and its features</h2>
+<p>MediCore solves these problems by connecting patients, doctors and staff through one shared system, with clear rules about who can see what.</p>
+<h3>Patient portal</h3>
+<p>Patients can search the doctor directory by name, specialty, city, visit type, day of the week, or the country where the doctor trained. If they are not sure which doctor they need, the <b class="k">"Help me choose"</b> page lets them tap a common problem (for example joint pain, or mood, stress and sleep) or describe it in their own words. The system then shows a ranked shortlist of doctors with a score out of 100 and the reasons behind each score. A patient can book an appointment <b class="k">without creating an account</b>, using only a name and mobile number; if they later want to keep their history or chat with the doctor, they can turn this into a full login. Signed-in patients can reschedule or cancel up to 24 hours before a visit, view invoices and consultation summaries, download prescriptions as PDF files, and chat privately with their doctor in real time.</p>
+<h3>Doctor portal</h3>
+<p>Doctors apply online with their licence details and a credential document, and an administrator verifies them before they appear publicly. Once approved, a doctor can see today's schedule and a day, week or month calendar, and can confirm, check in or complete appointments. Each patient chart highlights allergies at the top. Doctors write consultation notes and create prescriptions by choosing medicines from the clinic's own list, which also shows whether a medicine is available in the clinic pharmacy. When a prescription is finalised it is locked and cannot be changed, only withdrawn with a written reason. Doctors also manage their weekly hours, days off and public profile.</p>
+<h3>Clinic team portal</h3>
+<p>The <b class="k">administrator</b> verifies doctors, assigns staff roles, adjusts the matching weights, and views analytics, CSV reports and the audit log. <b class="k">Reception</b> manages patients, the clinic-wide appointment schedule and billing, recording payments made in cash, by card, by bank transfer or through JazzCash and Easypaisa, with all amounts in Pakistani rupees. The <b class="k">pharmacist</b> manages stock by batch and expiry date, receives alerts for low stock and expiring medicines, and creates purchase orders to reorder medicines from suppliers and receive them back into stock.</p>
+<p class="emerg">On every page, the site reminds visitors: chest pain, trouble breathing or heavy bleeding? Call 1122.</p>
+
+<div class="foot"><span>MediCore · Project report</span><span>1 / 2</span></div>
+</section>
+
+<section class="page">
+<h2 style="margin-top:10mm"><i>4</i>How doctor matching works</h2>
+<p>The matching system is rule-based rather than based on artificial intelligence. This was a deliberate choice so that every recommendation can be explained to the patient. Each doctor receives a score out of 100 based on six factors: <b class="k">specialty fit (40%)</b>, qualifications (20%), years of experience (15%), availability in the coming days (10%), patient feedback (10%) and location (5%). The clinic administrator can change these weights from the settings page. Every result shows its own breakdown, so a patient can see exactly why one doctor is ranked above another.</p>
+
+<h2><i>5</i>Technology used</h2>
+<table>
+<tr><th>Layer</th><th>Technology</th><th>Reason for choosing it</th></tr>
+<tr><td>Web application</td><td>Next.js 16, TypeScript, Tailwind CSS</td><td>Fast server-rendered pages and one codebase for all three portals</td></tr>
+<tr><td>Database and login</td><td>Supabase (PostgreSQL, Auth, Storage, Realtime)</td><td>Privacy rules are enforced inside the database; supports live chat</td></tr>
+<tr><td>Hosting</td><td>Vercel</td><td>Automatic deployment from GitHub and a daily scheduled job</td></tr>
+<tr><td>Email</td><td>Gmail SMTP</td><td>Free at this scale; emails never contain medical details</td></tr>
+</table>
+<p>The finished project contains about 20,000 lines of code, 48 pages, 7 API routes, 18 database migrations and 40 database tables.</p>
+
+<h2><i>6</i>Privacy, security and reliability</h2>
+<p>Patient privacy is enforced in the database itself, not only on the screen. Every table uses <b class="k">row-level security</b>: a patient can only read their own records, a doctor can only see patients who have booked with them, reception sees contact and billing details but never clinical notes, and administrators cannot read private chats. Because the database refuses any query that breaks these rules, a mistake in a web page cannot leak data. Several other rules are also built into the database. Two appointments for the same doctor can never overlap, even if two people press "Book" at the same moment. Stock levels are calculated from a permanent ledger of deliveries and dispenses, and anything that would make stock negative is refused. Invoice totals and payment status are recalculated automatically from the items and payments. Finally, every sensitive action, such as approvals, payments, role changes and record views, is written to an audit log that cannot be edited.</p>
+
+<h2><i>7</i>Honest use of demonstration data</h2>
+<p>To demonstrate the directory and matching, the live site includes <b class="k">100 synthetic doctors</b>. Each one is clearly labelled "Synthetic demonstration profile — not a real healthcare professional", and their ratings and figures are marked as illustrative. The pharmacy starts with <b class="k">35 common medicines</b> marked as sample stock. Real doctors who apply and are approved appear without these labels.</p>
+
+<h2><i>8</i>Testing</h2>
+<p>The system was tested at four levels, and all tests pass: <b class="k">121 unit tests</b> (validation, matching scores, CSV safety, emails and PDFs); <b class="k">252 database security checks</b> in which every role tries actions it should and should not be allowed to do; <b class="k">117 browser checks</b> covering sign-up, booking, the full doctor workflow, live chat and the admin portal; and <b class="k">39 checks on the live website</b>. Testing found real bugs that were fixed before release, including one that allowed a patient to cancel another patient's appointment, and a login form that could place the password in the address bar.</p>
+
+<h2><i>9</i>Limitations and future work</h2>
+<p>As an MVP, the project has some limitations. Advanced security features such as two-step sign-in and CAPTCHA were not added. SMS messages are built but switched off, because the SMS service is paid. There are no video consultations or online payments yet, and the clinic locations are demonstration addresses. MediCore is not a certified medical system, so real use would need a legal and regulatory review. Future work includes two-step sign-in, video consultations, online payment through JazzCash and Easypaisa, SMS reminders through a local provider, and a pilot at a real clinic.</p>
+
+<h2><i>10</i>Conclusion</h2>
+<p>MediCore shows that a small clinic can manage the whole patient journey, from finding a doctor to the prescription and bill, in one simple and private system built on free tools. The project combines a friendly design, strict privacy rules and thorough testing, and provides a strong base for a real clinic deployment.</p>
+
+<div class="foot"><span>MediCore · madicoreproject.vercel.app · github.com/MNasir-creator/MadiCore-Project</span><span>2 / 2</span></div>
+</section>
+</body></html>
